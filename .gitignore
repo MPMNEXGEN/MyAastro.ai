@@ -1,0 +1,65 @@
+# Flutter/Dart
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+pubspec.lock
+build/
+*.iml
+*.local
+.metadata
+.DS_Store
+
+# Android
+android/app/key.properties
+android/app/src/main/java/**/generated/
+android/local.properties
+android/key.jks
+android/key.keystore
+android/app/release-keys.jks
+
+# iOS
+ios/Flutter/App.framework
+ios/Flutter/Flutter.podspec
+ios/Flutter/Generated.xcconfig
+ios/Flutter/flutter_export_environment.sh
+ios/*.xcworkspace
+ios/.environment
+ios/Pods/
+ios/Runner/GoogleService-Info.plist
+
+# Web
+web/canvaskit/
+web/flutter_service_worker.js
+web/flutter_bootstrap.js
+
+# Environment secrets (DO NOT COMMIT)
+.env
+*.env
+.env.local
+.env.production
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+Thumbs.db
+ehthumbs.db
+*~
+
+# Backend
+backend/node_modules/
+backend/.env
+backend/package-lock.json
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Firebase
+firebase-debug.log

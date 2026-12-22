@@ -1,0 +1,29 @@
+MEGA PROMPT: OurAstro AI - Android + iOS App in All Indian Languages
+
+Build a cross-platform mobile app "MyAstro AI" for Android AND iOS using Flutter 3.x + Dart + Material 3 + Cupertino adaptive widgets.
+
+1. PLATFORMS: Single Flutter codebase. Output: Android APK/AAB (minSdk 24, targetSdk 34) + iOS IPA (iOS 15+, iPhone + iPad support). Adaptive UI: Material on Android, Cupertino-style nav/alerts on iOS. Test on Pixel + iPhone 14/15 sizes.
+
+2. LANGUAGES - 22 + English: Hindi, Bengali, Telugu, Marathi, Tamil, Gujarati, Urdu, Kannada, Odia, Malayalam, Punjabi, Sanskrit, Assamese, Maithili, Santali, Kashmiri, Nepali, Konkani, Sindhi, Dogri, Manipuri, Bodo + Hinglish. Onboarding language picker. Use flutter_localizations + easy_localization with JSON per locale. Auto-detect device locale. Full RTL support for Urdu. Fonts: Noto Sans family (Devanagari, Tamil, Telugu, Bengali, Gurmukhi, Gujarati, Kannada, Malayalam, Odia). iOS: add all languages in Info.plist CFBundleLocalizations.
+
+3. TECH STACK: Frontend: Flutter. Backend: Firebase (Auth, Firestore, FCM, Remote Config, Crashlytics). AI: Gemini API for AI Jyotish chat with streaming. Astro Engine: Prokerala / Vedic Rishi Astro API + Swiss Ephemeris for Kundli, Dasha, Panchang. Voice: speech_to_text + flutter_tts with Hindi/Tamil/Telugu etc voices. Payments: Android = Google Play Billing + Razorpay, iOS = Apple In-App Purchase (RevenueCat) + Razorpay for India. Consult: Agora / ZEGOCLOUD for chat/audio/video. Notifications: FCM + flutter_local_notifications (daily Rashifal 7 AM in user language).
+
+4. SCREENS (both OS):
+
+Onboarding + Language Select + Birth Details (Name, DOB, Time, Place with Google Places API)
+Home: Daily Rashifal, Panchang card (tithi, nakshatra, rahu-kaal), Shubh Muhurat, AI search bar
+Kundli: North/South chart painter, Lagna/Navamsa, Vimshottari Dasha, Mangal/KaalSarp Dosha, PDF share
+MyAstro AI Chat: streaming chat UI, voice mic, suggestions ["Career 2026?", "Marriage yog?"], chat history, personalized by Rashi/Dasha, reply in selected language
+Horoscope: 12 Rashi grid, Daily/Weekly/Monthly/Yearly tabs, Love/Health/Career scores
+Panchang Calendar: month view, festivals, vrat, vivah muhurat
+Kundli Milan: partner details, 36 Guna score UI, AI report
+Talk to Astrologer: filter by language/price/rating, wallet, chat/call/video
+Store: Gemstone/Rudraksha AI recommendation + cart
+Profile: family profiles, subscription, settings, delete account
+5. DESIGN: Premium Indian theme: #2D1B4E deep purple + #FF8C00 saffron + gold accents. Dark/light mode. BottomNav: Home, Kundli, AI Chat center FAB, Panchang, Consult. SafeArea + Notch support for iOS Dynamic Island. Haptic feedback on iOS.
+
+6. AI RULES: System: "You are MyAstro AI, Vedic Jyotishi. Use Lahiri Ayanamsa. Always reply in user's language. Give remedies (mantra, daan). Add disclaimer: For guidance only." Never guarantee medical/legal results.
+
+7. STORE COMPLIANCE: Android: Data safety form, privacy policy URL, delete account, targetSdk 34, AdMob if free. iOS: NSMicrophone, NSSpeechRecognition, NSLocation usage descriptions in Info.plist, Sign in with Apple if using Google login, Apple IAP for digital goods (no Razorpay bypass for unlocks), App Tracking Transparency if ads. Privacy manifest.
+
+8. DELIVERABLES: Full Flutter project: lib/models, screens, widgets, services/api_service.dart, services/ai_service.dart, l10n/*.json, pubspec.yaml, AndroidManifest.xml, Info.plist, README with flutter run, Firebase setup, how to get Prokerala + Gemini keys, how to build AAB + IPA and submit to Play Console + App Store Connect.
