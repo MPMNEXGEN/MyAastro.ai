@@ -4,11 +4,8 @@ const bcrypt = require('bcryptjs');
 const { body, validationResult } = require('express-validator');
 const { authenticate } = require('../middleware/auth');
 const env = require('../config/env');
+const { authStore } = require('../services/auth-store');
 const router = express.Router();
-
-// In-memory demo user store and refresh token set (no database required)
-const users = new Map();
-const refreshTokens = new Set();
 
 function generateAccessToken(user) {
   return jwt.sign(
@@ -72,7 +69,7 @@ router.post(
     body('password').isLength({ min: 6 }).withMessage('password must be at least 6 characters'),
     body('name').trim().notEmpty().withMessage('name is required'),
   ],
-  (req, res) => {
+  async (req, res) => {
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
       return res.status(400).json({
@@ -85,7 +82,7 @@ router.post(
 
     const { email, password, name } = req.body;
 
-    if (users.has(email)) {
+    if (await authStore.userExists(email)) {
       return res.status(409).json({
         success: false,
         data: null,
@@ -98,15 +95,15 @@ router.post(
       id: `user_${Date.now()}`,
       email,
       name,
-      password: bcrypt.hashSync(password, 10),
+      passwordHash: bcrypt.hashSync(password, 10),
       role: 'user',
       createdAt: new Date().toISOString(),
     };
-    users.set(email, user);
+    await authStore.createUser(user);
 
     const accessToken = generateAccessToken(user);
     const refreshToken = generateRefreshToken(user);
-    refreshTokens.add(refreshToken);
+    await authStore.addRefreshToken(refreshToken, { userId: user.id, expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString() });
     setTokenCookies(res, accessToken, refreshToken);
 
     return res.status(201).json({
@@ -132,7 +129,7 @@ router.post(
     body('email').isEmail().normalizeEmail().withMessage('valid email is required'),
     body('password').notEmpty().withMessage('password is required'),
   ],
-  (req, res) => {
+  async (req, res) => {
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
       return res.status(400).json({
@@ -144,9 +141,9 @@ router.post(
     }
 
     const { email, password } = req.body;
-    const user = users.get(email);
+    const user = await authStore.getUserByEmail(email);
 
-    if (!user || !bcrypt.compareSync(password, user.password)) {
+    if (!user || !bcrypt.compareSync(password, user.passwordHash)) {
       return res.status(401).json({
         success: false,
         data: null,
@@ -157,7 +154,7 @@ router.post(
 
     const accessToken = generateAccessToken(user);
     const refreshToken = generateRefreshToken(user);
-    refreshTokens.add(refreshToken);
+    await authStore.addRefreshToken(refreshToken, { userId: user.id, expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString() });
     setTokenCookies(res, accessToken, refreshToken);
 
     return res.json({
@@ -177,9 +174,9 @@ router.post(
  * POST /api/auth/refresh
  * Body or cookie: refreshToken
  */
-router.post('/refresh', (req, res) => {
+router.post('/refresh', async (req, res) => {
   const refreshToken = getRefreshToken(req);
-  if (!refreshToken || !refreshTokens.has(refreshToken)) {
+  if (!refreshToken || !(await authStore.hasRefreshToken(refreshToken))) {
     return res.status(401).json({
       success: false,
       data: null,
@@ -190,7 +187,7 @@ router.post('/refresh', (req, res) => {
 
   try {
     const decoded = jwt.verify(refreshToken, env.JWT_REFRESH_SECRET);
-    const user = Array.from(users.values()).find((u) => u.id === decoded.id);
+    const user = await authStore.getUserById(decoded.id);
     if (!user) {
       return res.status(401).json({
         success: false,
@@ -200,10 +197,10 @@ router.post('/refresh', (req, res) => {
       });
     }
 
-    refreshTokens.delete(refreshToken);
+    await authStore.deleteRefreshToken(refreshToken);
     const accessToken = generateAccessToken(user);
     const newRefreshToken = generateRefreshToken(user);
-    refreshTokens.add(newRefreshToken);
+    await authStore.addRefreshToken(newRefreshToken, { userId: user.id, expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString() });
     setTokenCookies(res, accessToken, newRefreshToken);
 
     return res.json({
@@ -225,9 +222,9 @@ router.post('/refresh', (req, res) => {
 /**
  * POST /api/auth/logout
  */
-router.post('/logout', (req, res) => {
+router.post('/logout', async (req, res) => {
   const refreshToken = getRefreshToken(req);
-  if (refreshToken) refreshTokens.delete(refreshToken);
+  if (refreshToken) await authStore.deleteRefreshToken(refreshToken);
   clearTokenCookies(res);
   return res.json({
     success: true,
@@ -241,8 +238,8 @@ router.post('/logout', (req, res) => {
  * GET /api/auth/me
  * Requires valid access token
  */
-router.get('/me', authenticate, (req, res) => {
-  const user = Array.from(users.values()).find((u) => u.id === req.user.id);
+router.get('/me', authenticate, async (req, res) => {
+  const user = await authStore.getUserById(req.user.id);
   if (!user) {
     return res.status(404).json({
       success: false,

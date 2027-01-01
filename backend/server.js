@@ -8,6 +8,7 @@ const env = require('./config/env');
 const aiRoutes = require('./routes/ai');
 const authRoutes = require('./routes/auth');
 const kundliRoutes = require('./routes/kundli');
+const matchingRoutes = require('./routes/matching');
 const panchangRoutes = require('./routes/panchang');
 const horoscopeRoutes = require('./routes/horoscope');
 const paymentRoutes = require('./routes/payment');
@@ -58,6 +59,7 @@ app.get('/api/health', (_req, res) => {
 app.use('/api/ai', aiRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/kundli', kundliRoutes);
+app.use('/api/kundli', matchingRoutes);
 app.use('/api/panchang', panchangRoutes);
 app.use('/api/horoscope', horoscopeRoutes);
 app.use('/api/payment', paymentRoutes);
