@@ -99,4 +99,85 @@ router.post('/verify', (req, res) => {
   });
 });
 
+/**
+ * POST /api/payment/webhook
+ * Razorpay webhook handler — receives payment.captured, payment.failed, order.paid, etc.
+ *
+ * Razorpay signs the webhook with a webhook secret. The raw body must be used
+ * for signature verification (do not parse JSON before verifying).
+ *
+ * Required env: RAZORPAY_WEBHOOK_SECRET (from Razorpay dashboard → Webhooks)
+ */
+router.post('/webhook', express.raw({ type: 'application/json' }), (req, res) => {
+  const secret = process.env.RAZORPAY_WEBHOOK_SECRET;
+  const signature = req.headers['x-razorpay-signature'];
+
+  if (!secret) {
+    // Webhook secret not configured — accept in demo mode but log a warning
+    console.warn('[webhook] RAZORPAY_WEBHOOK_SECRET not configured (demo mode)');
+  } else if (!signature) {
+    return res.status(401).json({
+      success: false,
+      error: 'Missing X-Razorpay-Signature header',
+      timestamp: new Date().toISOString(),
+    });
+  } else {
+    const expected = crypto
+      .createHmac('sha256', secret)
+      .update(req.body)
+      .digest('hex');
+    if (expected !== signature) {
+      return res.status(401).json({
+        success: false,
+        error: 'Invalid webhook signature',
+        timestamp: new Date().toISOString(),
+      });
+    }
+  }
+
+  let event;
+  try {
+    event = JSON.parse(req.body.toString());
+  } catch (err) {
+    return res.status(400).json({
+      success: false,
+      error: 'Invalid JSON payload',
+      timestamp: new Date().toISOString(),
+    });
+  }
+
+  const { event: eventType, payload } = event;
+
+  console.log(`[webhook] Received event: ${eventType}`);
+
+  switch (eventType) {
+    case 'payment.captured': {
+      const p = payload.payment.entity;
+      console.log(`[webhook] Payment captured: ${p.id} (order ${p.order_id}, amount ${p.amount} ${p.currency})`);
+      // TODO: Fulfill order / unlock service for order_id: p.order_id
+      break;
+    }
+    case 'payment.failed': {
+      const p = payload.payment.entity;
+      console.log(`[webhook] Payment failed: ${p.id} (order ${p.order_id})`);
+      // TODO: Mark order as failed
+      break;
+    }
+    case 'order.paid': {
+      const o = payload.order.entity;
+      console.log(`[webhook] Order paid: ${o.id} (amount ${o.amount} ${o.currency})`);
+      // TODO: Fulfill order / unlock service for order_id: o.id
+      break;
+    }
+    default:
+      console.log(`[webhook] Unhandled event: ${eventType}`);
+  }
+
+  res.json({
+    success: true,
+    received: eventType,
+    timestamp: new Date().toISOString(),
+  });
+});
+
 module.exports = router;
