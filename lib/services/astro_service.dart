@@ -6,6 +6,8 @@
 ///
 /// To connect a real ephemeris library (Swiss Ephemeris, KPRO, etc.),
 /// update the backend routes at backend/routes/kundli.js, panchang.js, horoscope.js.
+import 'api_service.dart';
+
 class AstroService {
   const AstroService();
 
