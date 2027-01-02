@@ -1,12 +1,12 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 
 import '../core/theme/app_theme.dart';
-import '../models/user_profile.dart';
+import '../widgets/kundli_chart_wheel.dart';
 import 'ai_chat_screen.dart';
 import 'kundli_matching_screen.dart';
 
+/// MyAstro AI Kundli Result — AstroSage-competitive birth chart view.
+/// Features an interactive 12-house D1 wheel, planet glyphs, dasha & mangal dosha.
 class KundliResultScreen extends StatelessWidget {
   final Map<String, dynamic> chartData;
   final Map<String, String> birthInfo;
@@ -25,20 +25,25 @@ class KundliResultScreen extends StatelessWidget {
     final dasha = chartData['dasha'] ?? {};
     final mangal = chartData['mangalDosha'] ?? {};
     final ayanamsa = chartData['ayanamsa'] ?? 0;
-    final allPlanets = chartData['allPlanets'] ?? [];
+    final allPlanets = List<Map<String, dynamic>>.from(chartData['allPlanets'] ?? []);
 
     return Scaffold(
+      backgroundColor: AppTheme.parchment,
+      extendBodyBehindAppBar: true,
       appBar: AppBar(
-        title: const Text('Your Kundli'),
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        title: const Text('Your Kundli', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 18)),
         centerTitle: false,
         actions: [
           IconButton(
-            icon: const Icon(Icons.chat_bubble_outline_rounded),
+            icon: const Icon(Icons.chat_bubble_outline_rounded, color: AppTheme.inkSoft),
             onPressed: () {
               Navigator.of(context).push(
                 MaterialPageRoute(
                   builder: (_) => AIChatScreen(
-                    astrologerId: 'g01', // default Vedic guide
+                    astrologerId: 'g01',
                     birthChart: chartData,
                   ),
                 ),
@@ -46,149 +51,191 @@ class KundliResultScreen extends StatelessWidget {
             },
             tooltip: 'Ask AI Astrologer',
           ),
+          IconButton(
+            icon: const Icon(Icons.share_outlined, color: AppTheme.inkSoft),
+            onPressed: () {},
+            tooltip: 'Share chart',
+          ),
         ],
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(18),
-        children: [
-          // Header card
-          Container(
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [AppTheme.primaryPurple, const Color(0xFF4B2C73)],
-              ),
-              borderRadius: BorderRadius.circular(24),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    const Icon(Icons.auto_awesome_rounded, color: AppTheme.saffron, size: 24),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            birthInfo['name'] ?? 'User',
-                            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: Colors.white),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            '${birthInfo['dob']} · ${birthInfo['tob']}',
-                            style: const TextStyle(fontSize: 13, color: Colors.white70),
-                          ),
-                          Text(
-                            birthInfo['placeOfBirth'] ?? '',
-                            style: const TextStyle(fontSize: 13, color: Colors.white70),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                Row(
-                  children: [
-                    _StatChip(label: 'Lagna', value: '${asc['rashi'] ?? '-'} ${asc['symbol'] ?? ''}'),
-                    const SizedBox(width: 8),
-                    _StatChip(label: 'Moon', value: '${moon['rashi'] ?? '-'} ${moon['symbol'] ?? ''}'),
-                    const SizedBox(width: 8),
-                    _StatChip(label: 'Sun', value: '${sun['rashi'] ?? '-'} ${sun['symbol'] ?? ''}'),
-                  ],
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 24),
-
-          // Chart wheel (visual)
-          _buildChartWheel(asc, sun, moon, allPlanets),
-          const SizedBox(height: 24),
-
-          // Planetary positions
-          _SectionTitle(title: 'Planetary Positions'),
-          const SizedBox(height: 12),
-          ..._buildPlanetRows(allPlanets),
-          const SizedBox(height: 24),
-
-          // Dasha
-          _SectionTitle(title: 'Vimshottari Dasha'),
-          const SizedBox(height: 12),
-          _buildDashaCard(dasha),
-          const SizedBox(height: 24),
-
-          // Mangal Dosha
-          _SectionTitle(title: 'Mangal Dosha'),
-          const SizedBox(height: 12),
-          _buildMangalCard(mangal),
-          const SizedBox(height: 24),
-
-          // Action buttons
-          Row(
-            children: [
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(builder: (_) => const KundliMatchingScreen()),
-                    );
-                  },
-                  icon: const Icon(Icons.favorite_border_rounded),
-                  label: const Text('Matchmaking'),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: AppTheme.primaryPurple,
-                    side: BorderSide(color: AppTheme.primaryPurple),
-                    padding: const EdgeInsets.symmetric(vertical: 14),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(20, 70, 20, 100),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Header card (glass parchment)
+            Container(
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(24),
+                border: Border.all(color: AppTheme.parchmentDeep, width: 1),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.05),
+                    blurRadius: 20,
+                    offset: const Offset(0, 10),
                   ),
-                ),
+                ],
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: FilledButton.icon(
-                  onPressed: () {
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => AIChatScreen(
-                          astrologerId: 'g01',
-                          birthChart: chartData,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      const Icon(Icons.auto_awesome_rounded, color: AppTheme.saffron, size: 24),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              birthInfo['name'] ?? 'User',
+                              style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w900, color: AppTheme.ink),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              '${birthInfo['dob']} · ${birthInfo['tob']}',
+                              style: const TextStyle(fontSize: 13, color: AppTheme.mist),
+                            ),
+                            Text(
+                              birthInfo['placeOfBirth'] ?? '',
+                              style: const TextStyle(fontSize: 13, color: AppTheme.mist),
+                            ),
+                          ],
                         ),
                       ),
-                    );
-                  },
-                  icon: const Icon(Icons.auto_awesome_rounded),
-                  label: const Text('Ask AI'),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppTheme.primaryPurple,
-                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  Row(
+                    children: [
+                      Expanded(child: _StatChip(label: 'Lagna', value: '${asc['rashi'] ?? '-'} ${asc['symbol'] ?? ''}')),
+                      const SizedBox(width: 8),
+                      Expanded(child: _StatChip(label: 'Moon', value: '${moon['rashi'] ?? '-'} ${moon['symbol'] ?? ''}')),
+                      Expanded(child: _StatChip(label: 'Sun', value: '${sun['rashi'] ?? '-'} ${sun['symbol'] ?? ''}')),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 20),
+
+            // Interactive chart wheel
+            _SectionTitle(title: 'Birth Chart (D1 Rashi)'),
+            const SizedBox(height: 10),
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(22),
+                border: Border.all(color: AppTheme.parchmentDeep, width: 1),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.05),
+                    blurRadius: 20,
+                    offset: const Offset(0, 10),
+                  ),
+                ],
+              ),
+              child: KundliChartWheel(
+                planets: allPlanets,
+                currentDasha: dasha['currentDasha'] ?? '-',
+                onPlanetTap: (p) {
+                  _showPlanetBottomSheet(context, p);
+                },
+              ),
+            ),
+            const SizedBox(height: 24),
+
+            // Planetary positions table
+            _SectionTitle(title: 'Planetary Positions'),
+            const SizedBox(height: 10),
+            ..._buildPlanetRows(allPlanets),
+            const SizedBox(height: 24),
+
+            // Vimshottari Dasha
+            _SectionTitle(title: 'Vimshottari Dasha'),
+            const SizedBox(height: 10),
+            _buildDashaCard(dasha),
+            const SizedBox(height: 24),
+
+            // Mangal Dosha
+            _SectionTitle(title: 'Mangal Dosha'),
+            const SizedBox(height: 10),
+            _buildMangalCard(mangal),
+            const SizedBox(height: 24),
+
+            // Action buttons
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(builder: (_) => const KundliMatchingScreen()),
+                      );
+                    },
+                    icon: const Icon(Icons.favorite_border_rounded),
+                    label: const Text('Matchmaking'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppTheme.primaryPurple,
+                      side: BorderSide(color: AppTheme.primaryPurple),
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                    ),
                   ),
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 24),
-
-          // Tech details
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: Colors.grey.shade100,
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text('Calculation Details', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: AppTheme.primaryPurple)),
-                const SizedBox(height: 8),
-                Text('Ayanamsa: $ayanamsa (${birthInfo['ayanamsa']})', style: const TextStyle(fontSize: 12, color: Colors.black54)),
-                Text('Chart Style: ${birthInfo['chartStyle']}', style: const TextStyle(fontSize: 12, color: Colors.black54)),
-                Text('Generated: ${DateTime.now().toString().substring(0, 16)}', style: const TextStyle(fontSize: 12, color: Colors.black54)),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: ElevatedButton.icon(
+                    onPressed: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => AIChatScreen(
+                            astrologerId: 'g01',
+                            birthChart: chartData,
+                          ),
+                        ),
+                      );
+                    },
+                    icon: const Icon(Icons.auto_awesome_rounded),
+                    label: const Text('Ask AI'),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppTheme.saffron,
+                      foregroundColor: AppTheme.purpleDeep,
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                    ),
+                  ),
+                ),
               ],
             ),
-          ),
-        ],
+            const SizedBox(height: 24),
+
+            // Calculation details
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: AppTheme.saffronSoft,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: AppTheme.saffron.withValues(alpha: 0.3)),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text('Calculation Details',
+                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w900, color: AppTheme.primaryPurple)),
+                  const SizedBox(height: 8),
+                  Text('Ayanamsa: $ayanamsa (${birthInfo['ayanamsa']})',
+                      style: const TextStyle(fontSize: 12, color: AppTheme.mist)),
+                  Text('Chart Style: ${birthInfo['chartStyle']}',
+                      style: const TextStyle(fontSize: 12, color: AppTheme.mist)),
+                  Text('Generated: ${DateTime.now().toString().substring(0, 16)}',
+                      style: const TextStyle(fontSize: 12, color: AppTheme.mist)),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -197,103 +244,22 @@ class KundliResultScreen extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.15),
+        color: AppTheme.primaryPurple.withValues(alpha: 0.08),
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.3)),
+        border: Border.all(color: AppTheme.primaryPurple.withValues(alpha: 0.2)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(label, style: const TextStyle(fontSize: 10, color: AppTheme.saffron, fontWeight: FontWeight.w800)),
+          Text(label, style: const TextStyle(fontSize: 10, color: AppTheme.saffron, fontWeight: FontWeight.w900)),
           const SizedBox(height: 2),
-          Text(value, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: Colors.white)),
+          Text(value, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900, color: AppTheme.ink)),
         ],
       ),
     );
   }
 
-  Widget _buildChartWheel(Map asc, Map sun, Map moon, List allPlanets) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 20, offset: const Offset(0, 10))],
-      ),
-      child: Column(
-        children: [
-          const _SectionTitle(title: 'Birth Chart (D1 Rashi)'),
-          const SizedBox(height: 12),
-          AspectRatio(
-            aspectRatio: 1,
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                // Outer circle
-                Container(
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(color: AppTheme.primaryPurple, width: 3),
-                  ),
-                ),
-                // Inner circle
-                Container(
-                  margin: const EdgeInsets.all(20),
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: Border.all(color: AppTheme.saffron.withValues(alpha: 0.3), width: 1),
-                  ),
-                ),
-                // 12 house labels
-                ...List.generate(12, (i) {
-                  final angle = (i * 30) * 3.14159 / 180 - 1.5708; // start from top
-                  final x = 0.5 + 0.38 * math.cos(angle);
-                  final y = 0.5 + 0.38 * math.sin(angle);
-                  final rashi = RASHI_NAMES[i];
-                  return Positioned(
-                    left: x * 100 - 14,
-                    top: y * 100 - 14,
-                    child: Container(
-                      width: 28,
-                      height: 28,
-                      decoration: BoxDecoration(
-                        color: AppTheme.primaryPurple.withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: AppTheme.primaryPurple.withValues(alpha: 0.3)),
-                      ),
-                      child: Center(
-                        child: Text(
-                          rashi['symbol'] ?? '',
-                          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800),
-                        ),
-                      ),
-                    ),
-                  );
-                }),
-                // Center info
-                Container(
-                  width: 80,
-                  height: 80,
-                  decoration: BoxDecoration(
-                    color: AppTheme.primaryPurple,
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Center(
-                    child: Text(
-                      'KUNDLI',
-                      style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 1),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  List<Widget> _buildPlanetRows(List planets) {
+  List<Widget> _buildPlanetRows(List<Map<String, dynamic>> planets) {
     return planets.take(9).map((planet) {
       return Container(
         margin: const EdgeInsets.only(bottom: 8),
@@ -301,7 +267,7 @@ class KundliResultScreen extends StatelessWidget {
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: Colors.grey.shade200),
+          border: Border.all(color: AppTheme.parchmentDeep),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -317,8 +283,8 @@ class KundliResultScreen extends StatelessWidget {
                   ),
                   child: Center(
                     child: Text(
-                      planet['symbol'] ?? '',
-                      style: const TextStyle(fontSize: 16),
+                      _glyph(planet['name']),
+                      style: const TextStyle(fontSize: 14),
                     ),
                   ),
                 ),
@@ -326,8 +292,9 @@ class KundliResultScreen extends StatelessWidget {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(planet['name'] ?? '', style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
-                    Text('${planet['lord'] ?? ''} · ${planet['nakshatra'] ?? ''}', style: const TextStyle(fontSize: 11, color: Colors.black54)),
+                    Text(planet['name'] ?? '', style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 13, color: AppTheme.ink)),
+                    Text('${planet['lord'] ?? ''} · ${planet['nakshatra'] ?? ''}',
+                        style: const TextStyle(fontSize: 11, color: AppTheme.mist)),
                   ],
                 ),
               ],
@@ -335,8 +302,10 @@ class KundliResultScreen extends StatelessWidget {
             Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                Text('${planet['rashi'] ?? '-'}', style: const TextStyle(fontWeight: FontWeight.w800)),
-                Text('${planet['degreesInRashi']?.toStringAsFixed(2) ?? '0'}°', style: const TextStyle(fontSize: 11, color: Colors.black54)),
+                Text('${planet['rashi'] ?? '-'}',
+                    style: const TextStyle(fontWeight: FontWeight.w900, color: AppTheme.ink)),
+                Text('${planet['degreesInRashi']?.toStringAsFixed(2) ?? '0'}°',
+                    style: const TextStyle(fontSize: 11, color: AppTheme.mist)),
               ],
             ),
           ],
@@ -352,14 +321,14 @@ class KundliResultScreen extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.grey.shade200),
+        border: Border.all(color: AppTheme.parchmentDeep),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Text('Current Mahadasha', style: TextStyle(fontWeight: FontWeight.w800, color: AppTheme.primaryPurple)),
+              const Text('Current Mahadasha', style: TextStyle(fontWeight: FontWeight.w900, color: AppTheme.primaryPurple)),
               const Spacer(),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
@@ -367,18 +336,19 @@ class KundliResultScreen extends StatelessWidget {
                   color: AppTheme.saffron.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: Text(current, style: const TextStyle(fontWeight: FontWeight.w800, color: Colors.black87)),
+                child: Text(current, style: const TextStyle(fontWeight: FontWeight.w900, color: Colors.black87)),
               ),
             ],
           ),
           const SizedBox(height: 12),
-          const Text('Vimshottari dasha based on Moon nakshatra at birth.', style: TextStyle(fontSize: 12, color: Colors.black54)),
+          const Text('Vimshottari dasha based on Moon nakshatra at birth.',
+              style: TextStyle(fontSize: 12, color: AppTheme.mist)),
           const SizedBox(height: 12),
           ...((dasha['dashas'] as List<dynamic>).take(5).map((d) => _DashaRow(
-            planet: d['planet'] ?? '',
-            years: d['years'] ?? 0,
-            percentage: d['percentage'] ?? 0,
-          ))),
+                planet: d['planet'] ?? '',
+                years: d['years'] ?? 0,
+                percentage: d['percentage'] ?? 0,
+              ))),
         ],
       ),
     );
@@ -389,14 +359,14 @@ class KundliResultScreen extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: isManglik ? Colors.red.shade50 : Colors.green.shade50,
+        color: isManglik ? Colors.red.shade50 : AppTheme.emerald.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: isManglik ? Colors.red.shade200 : Colors.green.shade200),
+        border: Border.all(color: isManglik ? Colors.red.shade200 : AppTheme.emerald.withValues(alpha: 0.3)),
       ),
       child: Row(
         children: [
           Icon(isManglik ? Icons.warning_rounded : Icons.check_circle_rounded,
-              color: isManglik ? Colors.red.shade700 : Colors.green.shade700),
+              color: isManglik ? Colors.red.shade700 : AppTheme.emerald),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -404,12 +374,12 @@ class KundliResultScreen extends StatelessWidget {
               children: [
                 Text(
                   isManglik ? 'Manglik Dosha Detected' : 'No Mangal Dosha',
-                  style: TextStyle(fontWeight: FontWeight.w800, color: isManglik ? Colors.red.shade800 : Colors.green.shade800),
+                  style: TextStyle(fontWeight: FontWeight.w900, color: isManglik ? Colors.red.shade800 : AppTheme.emerald),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   mangal['details'] ?? 'Mars position analyzed',
-                  style: const TextStyle(fontSize: 12, color: Colors.black54),
+                  style: const TextStyle(fontSize: 12, color: AppTheme.mist),
                 ),
               ],
             ),
@@ -417,6 +387,77 @@ class KundliResultScreen extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  void _showPlanetBottomSheet(BuildContext context, Map<String, dynamic> p) {
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => Container(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: const BorderRadius.only(
+            topLeft: Radius.circular(24),
+            topRight: Radius.circular(24),
+          ),
+        ),
+        padding: const EdgeInsets.fromLTRB(24, 24, 24, 32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: AppTheme.primaryPurple.withValues(alpha: 0.1),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Center(
+                    child: Text(_glyph(p['name']),
+                        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: AppTheme.primaryPurple)),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(p['name'] ?? '',
+                          style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 17, color: AppTheme.ink)),
+                      Text('${p['rashi'] ?? '-'} · ${p['nakshatra'] ?? ''}',
+                          style: const TextStyle(fontSize: 13, color: AppTheme.mist)),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            Text('Significance: ${p['significance'] ?? 'Planetary influence analyzed.'}',
+                style: const TextStyle(fontSize: 13, color: AppTheme.mist, height: 1.4)),
+            const SizedBox(height: 16),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text('Close'),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  String _glyph(String? name) {
+    const map = {
+      'Sun': '☉', 'Moon': '☽', 'Mars': '♂', 'Mercury': '☿',
+      'Jupiter': '♃', 'Venus': '♀', 'Saturn': '♄', 'Rahu': '☊', 'Ketu': '☋',
+    };
+    return map[name] ?? '?';
   }
 }
 
@@ -434,7 +475,7 @@ class _SectionTitle extends StatelessWidget {
           color: AppTheme.primaryPurple,
         ),
         const SizedBox(width: 8),
-        Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppTheme.primaryPurple)),
+        Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: AppTheme.primaryPurple)),
       ],
     );
   }
@@ -455,37 +496,21 @@ class _DashaRow extends StatelessWidget {
         children: [
           SizedBox(
             width: 70,
-            child: Text(planet, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12)),
+            child: Text(planet, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12, color: AppTheme.ink)),
           ),
           const SizedBox(width: 10),
           Expanded(
             child: LinearProgressIndicator(
               value: percentage / 100,
               minHeight: 6,
-              backgroundColor: Colors.grey.shade200,
-              color: AppTheme.primaryPurple,
+              backgroundColor: AppTheme.parchmentDeep,
+              color: AppTheme.saffron,
             ),
           ),
           const SizedBox(width: 10),
-          Text('$years yrs', style: const TextStyle(fontSize: 11, color: Colors.black54)),
+          Text('$years yrs', style: const TextStyle(fontSize: 11, color: AppTheme.mist)),
         ],
       ),
     );
   }
 }
-
-// Rashi names for 12 houses
-const List<Map<String, String>> RASHI_NAMES = [
-  {'name': 'Mesha', 'symbol': '♈'},
-  {'name': 'Vrishabh', 'symbol': '♉'},
-  {'name': 'Mithun', 'symbol': '♊'},
-  {'name': 'Karka', 'symbol': '♋'},
-  {'name': 'Simha', 'symbol': '♌'},
-  {'name': 'Kanya', 'symbol': '♍'},
-  {'name': 'Tula', 'symbol': '♎'},
-  {'name': 'Vrishchik', 'symbol': '♏'},
-  {'name': 'Dhanu', 'symbol': '♐'},
-  {'name': 'Makar', 'symbol': '♑'},
-  {'name': 'Kumbh', 'symbol': '♒'},
-  {'name': 'Meena', 'symbol': '♓'},
-];
