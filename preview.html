@@ -2,45 +2,304 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>MyAstro AI Preview</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="theme-color" content="#2d1b4e" />
+    <title>MyAstro AI — Vedic Astrology</title>
     <style>
+      /* ========== Reset & Base ========== */
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      html {
+        width: 100%;
+        height: 100%;
+        overflow-x: hidden;
+        -webkit-tap-highlight-color: transparent;
+      }
+      body {
+        width: 100%;
+        min-height: 100vh;
+        height: 100%;
+        font-family: 'Segoe UI', 'Noto Sans Devanagari', 'Mangal', Roboto, 'Helvetica Neue', Arial, sans-serif;
+        color: #2b1608;
+        overflow-x: hidden;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      /* ========== CSS Variables — Sanatan Palette ========== */
       :root {
         --purple: #2d1b4e;
+        --purple-deep: #1a0f2b;
         --purple-2: #4b2c73;
-        --saffron: #ff8c00;
+        --saffron: #c2410c;
+        --saffron-glow: rgba(194,65,12,0.15);
+        --saffron-soft: rgba(194,65,12,0.10);
         --gold: #d4af37;
+        --gold-soft: rgba(212,175,51,0.12);
+        --bg-deep: #160a1e;
         --bg: #faf3e7;
         --card: #ffffff;
+        --card-soft: #fffaf0;
         --orange-soft: #fbeed9;
         --text: #2b1608;
+        --muted: #5c526b;
+        --border: #ead9c2;
+        --divine: #43a66f;
+        --radius: 18px;
       }
-      * { box-sizing: border-box; }
-      body {
-        margin: 0;
-        font-family: 'Segoe UI', Arial, sans-serif;
-        background: linear-gradient(180deg, #2b130c 0%, #571f10 100%);
-        color: var(--text);
+
+      /* ========== Devotional Background Graphics (CSS + SVG) ========== */
+      .devotion-bg {
+        position: fixed;
+        top: 0; left: 0; width: 100vw; height: 100vh;
+        z-index: -1;
+        background:
+          /* Deep spiritual gradient base */
+          linear-gradient(180deg, #160a1e 0%, #2d1b4e 40%, #4b2c73 100%),
+          /* Floating Om symbols */
+          repeating-radial-gradient(circle at 20% 30%, transparent 0, transparent 90%, rgba(212,175,51,0.03) 95%),
+          repeating-radial-gradient(circle at 80% 70%, transparent 0, transparent 90%, rgba(194,65,12,0.025) 95%);
+        background-size: 100% 100%, 200px 200px, 260px 260px;
+        background-attachment: fixed;
       }
-      .phone-container {
+
+      /* Sacred glow overlay */
+      .devotion-glow {
+        position: fixed;
+        top: 0; left: 0; width: 100vw; height: 100vh;
+        z-index: -1;
+        background:
+          radial-gradient(circle at 50% 50%, rgba(212,175,51,0.12) 0%, transparent 45%),
+          radial-gradient(circle at 10% 10%, rgba(194,65,12,0.08) 0%, transparent 30%),
+          radial-gradient(circle at 90% 90%, rgba(67,166,111,0.06) 0%, transparent 35%);
+        pointer-events: none;
+      }
+
+      /* Top saffron border stripe (temple flag motif) */
+      .saffron-stripe {
+        position: fixed;
+        top: 0; left: 0; width: 100vw; height: 6px;
+        z-index: 1000;
+        background: linear-gradient(90deg, transparent 0%, #c2410c 20%, #c2410c 80%, transparent 100%);
+        box-shadow: 0 2px 12px rgba(194,65,12,0.5);
+      }
+
+      /* Floating diya / lamp glow (bottom corners) */
+      .diya-glow {
+        position: fixed;
+        z-index: -1;
+        width: 140px; height: 140px;
+        background: radial-gradient(circle, rgba(194,65,12,0.18) 0%, transparent 70%);
+        border-radius: 50%;
+        opacity: 0.6;
+        animation: floatDiya 6s ease-in-out infinite;
+      }
+      .diya-glow.left { left: -40px; bottom: -40px; animation-delay: 0s; }
+      .diya-glow.right { right: -40px; bottom: -60px; animation-delay: 3s; }
+      @keyframes floatDiya {
+        0%, 100% { transform: translateY(0) scale(1); }
+        50% { transform: translateY(-12px) scale(1.05); }
+      }
+
+      /* Lotus petals corners */
+      .lotus {
+        position: fixed;
+        z-index: -1;
+        width: 120px; height: 120px;
+        opacity: 0.35;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 2 L58 14 L70 14 L62 24 L74 36 L64 48 L56 60 L44 60 L36 48 L26 36 L38 24 L30 14 L42 14 Z' fill='%23c2410c' opacity='0.5'/%3E%3Cpath d='M50 14 L50 4 L55 8 L45 8 Z' fill='%23d4af3b'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-size: contain;
+      }
+      .lotus.top-left { top: 20px; left: 20px; }
+      .lotus.bottom-right { bottom: 20px; right: 20px; transform: rotate(180deg); }
+
+      /* Rudraksha dots pattern subtle */
+      .rudraksha {
+        position: fixed;
+        top: 0; left: 0; width: 100vw; height: 100vh;
+        z-index: -1;
+        background-image: radial-gradient(rgba(212,175,51,0.04) 1px, transparent 1px);
+        background-size: 24px 24px;
+        pointer-events: none;
+        opacity: 0.4;
+      }
+
+      /* ========== Responsive App Shell ========== */
+      .app-shell {
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+        width: 100%;
+        max-width: 100vw;
+        padding: env(safe-area-inset-top, 0) env(safe-area-inset-right, 0) env(safe-area-inset-bottom, 0) env(safe-area-inset-left, 0);
+        background: linear-gradient(180deg, #160a1e 0%, #2d1b4e 40%, #4b2c73 100%);
+      }
+
+      /* Phone frame for desktop/tablet preview; edge-to-edge on mobile */
+      .phone-frame {
+        width: 100%;
+        max-width: 430px;
+        margin: 0 auto;
+        background: var(--card);
+        border-radius: 36px;
+        border: 8px solid #1f0f08;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        box-shadow: 0 28px 80px rgba(0,0,0,0.5);
+      }
+
+      @media (max-width: 480px) {
+        .phone-frame {
+          max-width: 100%;
+          border-radius: 0;
+          border-width: 0;
+          margin: 0;
+          height: 100vh;
+          max-height: 100vh;
+        }
+        .app-shell { padding: 0; }
+      }
+
+      @media (min-width: 481px) {
+        .app-shell {
+          padding: 40px 20px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          min-height: 100vh;
+        }
+        .phone-frame {
+          max-width: 430px;
+          height: auto;
+        }
+      }
+
+      /* ========== Login Module (Auth) ========== */
+      .login-screen {
+        flex: 1;
         display: flex;
         flex-direction: column;
         align-items: center;
-        gap: 20px;
-        padding: 40px 20px;
-        min-height: 100vh;
+        justify-content: center;
+        padding: 24px;
+        background: var(--card);
       }
-      .phone {
-        width: 390px;
-        min-height: 840px;
-        background: var(--bg);
-        border-radius: 36px;
-        box-shadow: 0 28px 80px rgba(0, 0, 0, 0.45);
-        overflow: hidden;
-        border: 8px solid #1f0f08;
+      .login-card {
+        width: 100%;
+        max-width: 340px;
+        background: var(--card-soft);
+        border-radius: 28px;
+        padding: 32px 24px;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+        border: 1px solid var(--border);
+      }
+      .logo-row {
         display: flex;
-        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 8px;
       }
+      .logo-icon {
+        width: 48px; height: 48px;
+        border-radius: 16px;
+        background: linear-gradient(135deg, #c2410c, #7c2d12);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        box-shadow: 0 8px 20px rgba(194,65,12,0.4);
+      }
+      .logo-text {
+        font-size: 20px;
+        font-weight: 900;
+        color: var(--purple);
+        letter-spacing: -0.5px;
+      }
+      .login-card h1 {
+        font-size: 24px;
+        font-weight: 900;
+        color: var(--purple);
+        text-align: center;
+        margin: 20px 0 8px;
+      }
+      .login-card p.sub {
+        text-align: center;
+        color: var(--muted);
+        font-size: 13px;
+        margin-bottom: 24px;
+      }
+      .form-group { margin-bottom: 16px; }
+      .form-group label {
+        display: block;
+        font-size: 12px;
+        font-weight: 800;
+        color: var(--muted);
+        margin-bottom: 6px;
+      }
+      .input-field {
+        width: 100%;
+        height: 48px;
+        border-radius: 14px;
+        background: #fff;
+        border: 2px solid var(--border);
+        padding: 0 16px;
+        font-size: 15px;
+        color: var(--text);
+      }
+      .input-field:focus { outline: none; border-color: var(--saffron); }
+      .login-btn {
+        width: 100%;
+        height: 52px;
+        background: linear-gradient(135deg, #c2410c, #7c2d12);
+        border: none;
+        border-radius: 16px;
+        color: #fff;
+        font-size: 16px;
+        font-weight: 900;
+        margin-top: 8px;
+        cursor: pointer;
+        box-shadow: 0 8px 20px rgba(194,65,12,0.35);
+      }
+      .login-btn:active { transform: scale(0.98); }
+      .divider {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin: 20px 0;
+        font-size: 11px;
+        color: var(--muted);
+        font-weight: 800;
+      }
+      .divider::before, .divider::after { content: ''; flex: 1; border-top: 1px solid #ddd; }
+      .google-btn {
+        width: 100%;
+        height: 48px;
+        border: 2px solid var(--border);
+        border-radius: 14px;
+        background: #fff;
+        color: var(--text);
+        font-size: 14px;
+        font-weight: 800;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        cursor: pointer;
+      }
+      .register-link {
+        text-align: center;
+        margin-top: 16px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .register-link a { color: var(--saffron); text-decoration: none; font-weight: 900; }
+
+      /* App content (hidden until login) */
+      .app-content { display: none; }
+
+      /* ========== Status Bar ========== */
       .statusbar {
         height: 44px;
         background: rgba(255,255,255,0.2);
@@ -50,27 +309,54 @@
         padding: 12px 20px;
         font-size: 13px;
         font-weight: 700;
+        backdrop-filter: blur(8px);
       }
+
+      /* ========== Screen Area ========== */
       .screen {
         padding: 8px 18px 18px;
         flex: 1;
         overflow-y: auto;
+        background: var(--bg);
+        -webkit-overflow-scrolling: touch;
       }
+
+      /* ========== Language Bar ========== */
+      .language-bar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 12px;
+        background: #f6efe6;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        margin-bottom: 12px;
+      }
+      .language-icon { font-size: 14px; }
+      .language-select {
+        flex: 1;
+        height: 34px;
+        border-radius: 14px;
+        background: #f6efe6;
+        border: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        padding: 0 12px;
+        font-size: 11px;
+        color: #8a7a6a;
+      }
+
+      /* ========== Hero ========== */
       .hero {
         background: linear-gradient(135deg, #c2410c 0%, #7c2d12 100%);
         color: #fff;
         border-radius: 26px;
         padding: 22px 18px;
-        box-shadow: 0 20px 30px rgba(0, 0, 0, 0.35);
+        box-shadow: 0 20px 30px rgba(194,65,12,0.35);
+        margin-bottom: 16px;
       }
-      .hero h1 {
-        margin: 0;
-        font-size: 26px;
-      }
-      .hero p {
-        margin: 10px 0 18px;
-        color: rgba(255,255,255,0.8);
-      }
+      .hero h1 { margin: 0; font-size: 24px; font-weight: 900; }
+      .hero p { margin: 10px 0 16px; color: rgba(255,255,255,0.88); font-size: 14px; }
       .chips {
         display: flex;
         flex-wrap: wrap;
@@ -83,67 +369,71 @@
         font-size: 11px;
         font-weight: 700;
       }
-      .section {
-        margin-top: 24px;
-      }
+
+      /* ========== Generic Section ========== */
+      .section { margin-top: 20px; }
       .section h2 {
         margin: 0 0 12px;
-        font-size: 20px;
+        font-size: 19px;
+        font-weight: 900;
+        color: #5c2a12;
       }
-      .stats {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 12px;
-      }
+
+      /* ========== Cards ========== */
       .card {
         background: var(--card);
-        border-radius: 18px;
+        border-radius: var(--radius);
         padding: 16px;
-        box-shadow: 0 8px 22px rgba(22, 18, 34, 0.04);
+        box-shadow: 0 8px 22px rgba(22,18,34,0.04);
+        border: 1px solid var(--border);
       }
-      .title {
-        color: #5c526b;
-        font-size: 12px;
-      }
+      .title { color: var(--muted); font-size: 12px; font-weight: 800; }
       .value {
         display: inline-block;
         margin-top: 12px;
         padding: 8px 12px;
         border-radius: 999px;
-        font-weight: 700;
+        font-weight: 800;
         font-size: 14px;
       }
-      .orange { background: rgba(255,140,0,0.12); color: var(--saffron); }
+      .orange { background: var(--saffron-soft); color: var(--saffron); }
       .purple { background: rgba(45,27,78,0.12); color: var(--purple); }
+
+      .stats {
+        display: grid;
+        gap: 12px;
+      }
+      @media (min-width: 481px) { .stats { grid-template-columns: 1fr 1fr; } }
+      .stats .card { grid-column: span 1; }
+      @media (min-width: 481px) { .stats .card:nth-child(3) { grid-column: span 2; } }
+
+      /* Panchang */
       .panchang {
         background: var(--card);
         padding: 18px;
-        border-radius: 18px;
+        border-radius: var(--radius);
+        border: 1px solid var(--border);
       }
-      .panchang p { margin: 10px 0; }
+      .panchang p { margin: 8px 0; font-size: 14px; }
+
       .muhurat {
         background: var(--orange-soft);
         padding: 16px;
-        border-radius: 18px;
+        border-radius: var(--radius);
         display: flex;
         gap: 12px;
         align-items: center;
+        margin-top: 12px;
+        border: 1px solid var(--border);
       }
-      .bottom-nav {
-        display: grid;
-        grid-template-columns: repeat(5, 1fr);
-        background: rgba(255,255,255,0.92);
-        padding: 12px 10px 22px;
-        border-top: 1px solid rgba(0,0,0,0.05);
-      }
-      .nav-item {
-        text-align: center;
-        font-size: 11px;
-        color: #585169;
-      }
-      .nav-item.active {
-        color: #c2410c;
-        font-weight: 700;
+
+      /* ========== FAB ========== */
+      .fab-wrapper {
+        position: fixed;
+        bottom: env(safe-area-inset-bottom, 20px);
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 100;
       }
       .fab {
         width: 62px;
@@ -153,16 +443,45 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        box-shadow: 0 18px 20px rgba(194,65,12,0.35);
-        margin: -36px auto 0;
+        box-shadow: 0 18px 20px rgba(194,65,12,0.45);
         color: white;
         font-size: 28px;
       }
+      @media (max-width: 480px) { .fab-wrapper { bottom: env(safe-area-inset-bottom, 16px); } }
+
+      /* ========== Bottom Nav (Mobile) ========== */
+      .bottom-nav {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        background: rgba(255,255,255,0.95);
+        padding: 12px 8px 24px;
+        border-top: 1px solid rgba(0,0,0,0.05);
+        position: fixed;
+        bottom: env(safe-area-inset-bottom, 0);
+        left: 0;
+        right: 0;
+        z-index: 50;
+        backdrop-filter: blur(12px);
+      }
+      @media (max-width: 480px) {
+        .bottom-nav { padding-bottom: calc(24px + env(safe-area-inset-bottom, 0)); }
+      }
+      .nav-item {
+        text-align: center;
+        font-size: 10px;
+        color: #585169;
+        font-weight: 800;
+        padding-top: 4px;
+      }
+      .nav-item.active { color: var(--saffron); }
+
+      /* ========== Appbar ========== */
       .appbar {
         display: flex;
         align-items: center;
         gap: 8px;
-        padding: 6px 0 14px;
+        padding: 10px 18px 14px;
+        backdrop-filter: blur(8px);
       }
       .appbar .appbar-icon {
         width: 30px;
@@ -174,14 +493,17 @@
         align-items: center;
         justify-content: center;
         font-size: 14px;
-        font-weight: 800;
+        font-weight: 900;
         flex: none;
       }
       .appbar .appbar-title {
-        font-size: 19px;
-        font-weight: 800;
+        font-size: 18px;
+        font-weight: 900;
         color: #5c2a12;
+        flex: 1;
       }
+
+      /* ========== Guide Card ========== */
       .guide-card {
         display: flex;
         gap: 12px;
@@ -190,131 +512,152 @@
         background: #fff;
         border-radius: 16px;
         margin-bottom: 12px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+        border: 1px solid var(--border);
       }
       .guide-avatar {
-        width: 52px;
-        height: 52px;
+        width: 52px; height: 52px;
         border-radius: 50%;
         object-fit: cover;
         flex-shrink: 0;
+        background: #eee;
       }
-      .guide-info {
-        flex: 1;
-      }
-      .guide-name {
-        font-weight: 800;
-        font-size: 14px;
-        margin: 0;
-      }
-      .guide-title {
-        font-size: 11px;
-        color: #5c526b;
-        margin: 2px 0 6px 0;
-      }
-      .guide-meta {
-        display: flex;
-        gap: 6px;
-        font-size: 11px;
-        font-weight: 700;
-      }
-      .guide-status {
-        width: 8px;
-        height: 8px;
-        border-radius: 50%;
-      }
+      .guide-info { flex: 1; min-width: 0; }
+      .guide-name { font-weight: 900; font-size: 14px; margin: 0; }
+      .guide-title { font-size: 11px; color: var(--muted); margin: 2px 0 6px 0; line-height: 1.3; }
+      .guide-meta { display: flex; gap: 6px; font-size: 11px; font-weight: 800; flex-wrap: wrap; }
+      .guide-status { width: 8px; height: 8px; border-radius: 50%; }
       .guide-status.online { background: #43a66f; }
       .guide-status.offline { background: #999; }
-      .guide-price {
+      .guide-price { font-weight: 900; color: var(--purple); }
+
+      /* ========== Chat ========== */
+      .chat-notice {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 12px;
+        background: linear-gradient(135deg,#fff7ea,#ffe8c7);
+        border: 1px solid #f0c987;
+        border-radius: 14px;
+        margin-bottom: 12px;
+      }
+      .chat-notice div:first-child { font-size: 16px; }
+      .chat-notice div:last-child { font-size: 11px; font-weight: 900; color: #8a5a00; }
+
+      .suggested-chip {
+        display: inline-block;
+        padding: 8px 12px;
+        border-radius: 999px;
+        background: var(--saffron-soft);
+        color: var(--saffron);
+        font-size: 11px;
         font-weight: 900;
-        color: var(--purple);
+        margin: 4px 4px 0 0;
+      }
+
+      .chat-row {
+        display: flex;
+        gap: 8px;
+        align-items: flex-end;
+        margin-bottom: 10px;
+      }
+      .chat-row.ai { flex-direction: row; }
+      .chat-row.user { flex-direction: row-reverse; }
+      .chat-avatar {
+        width: 30px; height: 30px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 1px solid rgba(255,255,255,0.95);
+        background: #eee;
+        flex-shrink: 0;
       }
       .chat-bubble {
-        max-width: 220px;
+        max-width: 78%;
         padding: 10px 12px;
         border-radius: 17px;
-        font-size: 12px;
+        font-size: 13px;
         line-height: 1.4;
-        margin-bottom: 10px;
       }
       .chat-bubble.user {
         background: var(--purple);
         color: #fff;
         border-radius: 17px 17px 5px 17px;
-        align-self: flex-end;
-        margin-left: auto;
       }
       .chat-bubble.ai {
         background: #fff;
-        border: 1px solid #f0ebe6;
+        border: 1px solid var(--border);
         color: #333;
         border-radius: 17px 17px 17px 5px;
       }
-      .chat-row {
-        display: flex;
-        gap: 8px;
-        align-items: flex-end;
-        margin-bottom: 8px;
-      }
-      .chat-row.ai .chat-avatar {
-        order: -1;
-      }
-      .chat-row.user {
-        flex-direction: row-reverse;
-      }
-      .chat-avatar {
-        width: 30px;
-        height: 30px;
-        border-radius: 50%;
-        object-fit: cover;
-        border: 1px solid rgba(255,255,255,0.95);
-      }
-      .suggested-chip {
-        display: inline-block;
-        padding: 8px 12px;
-        border-radius: 999px;
-        background: rgba(194,65,12,0.12);
-        color: #c2410c;
-        font-size: 11px;
-        font-weight: 700;
-        margin: 4px 4px 4px 0;
-      }
+
       .input-row {
         display: flex;
         gap: 8px;
         align-items: center;
-        margin-top: 16px;
+        padding: 12px;
+        background: var(--bg);
+        border-top: 1px solid var(--border);
+        position: sticky;
+        bottom: calc(84px + env(safe-area-inset-bottom, 0));
+        z-index: 40;
       }
+      @media (max-width: 480px) { .input-row { bottom: calc(84px + env(safe-area-inset-bottom, 0)); } }
       .input-icon {
-        width: 34px;
-        height: 34px;
+        width: 34px; height: 34px;
         border-radius: 50%;
         background: #f6efe6;
-        border: 1px solid #ead9c2;
+        border: 1px solid var(--border);
         display: flex;
         align-items: center;
         justify-content: center;
         color: #8a7a6a;
+        flex-shrink: 0;
       }
       .input-field {
         flex: 1;
         height: 40px;
         border-radius: 20px;
         background: #fff;
-        border: 1px solid #ead9c2;
+        border: 1px solid var(--border);
         padding: 0 14px;
-        font-size: 12px;
+        font-size: 13px;
         color: #8a7a6a;
       }
       .send-btn {
-        width: 36px;
-        height: 36px;
+        width: 36px; height: 36px;
         border-radius: 50%;
         background: var(--purple);
         display: flex;
         align-items: center;
         justify-content: center;
         color: #fff;
+        font-size: 14px;
+        flex-shrink: 0;
       }
+
+      /* ========== Voice Call ========== */
+      .call-screen {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 20px;
+      }
+      .call-avatar-wrap {
+        width: 96px; height: 96px;
+        border-radius: 50%;
+        overflow: hidden;
+        border: 3px solid rgba(255,255,255,0.95);
+        box-shadow: 0 12px 28px rgba(194,65,12,0.45);
+        margin-bottom: 12px;
+      }
+      .call-avatar-wrap img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+      .call-name { font-weight: 900; font-size: 16px; margin-bottom: 4px; }
+      .call-status { font-size: 11px; font-weight: 900; color: #43a66f; margin-bottom: 4px; }
+      .call-sub { font-size: 11px; color: #8a7a6a; margin-bottom: 24px; }
       .waveform {
         display: flex;
         align-items: center;
@@ -324,36 +667,46 @@
         padding: 18px;
         background: #fff;
         border-radius: 18px;
+        margin-bottom: 24px;
+        width: 100%;
+        max-width: 280px;
+        border: 1px solid var(--border);
       }
-      .wave-bar {
-        width: 6px;
-        border-radius: 3px;
-        background: var(--purple);
+      .wave-bar { width: 6px; border-radius: 3px; background: var(--purple); animation: wave 1.2s ease-in-out infinite; }
+      @keyframes wave {
+        0%, 100% { height: 12px; opacity: 0.6; }
+        50% { height: 30px; opacity: 1; }
       }
+      .wave-bar:nth-child(2) { animation-delay: 0.2s; background: #e07b39; }
+      .wave-bar:nth-child(3) { animation-delay: 0.4s; background: var(--purple); }
+      .wave-bar:nth-child(4) { animation-delay: 0.6s; background: #8a5a44; }
+      .wave-bar:nth-child(5) { animation-delay: 0.8s; background: var(--purple); }
+      .call-timer-label { font-size: 11px; font-weight: 900; color: #2d1b4e; margin-top: 12px; margin-bottom: 4px; }
+      .call-timer { font-size: 24px; font-weight: 900; color: #2d1b4e; margin-bottom: 4px; }
+      .call-est { font-size: 10px; color: #8a7a6a; }
+
       .call-controls {
         display: flex;
         justify-content: center;
         gap: 18px;
-        margin-top: 16px;
+        padding: 24px;
+        background: var(--bg);
+        border-top: 1px solid var(--border);
       }
       .call-btn {
-        width: 54px;
-        height: 54px;
+        width: 54px; height: 54px;
         border-radius: 50%;
         background: #f6efe6;
-        border: 1px solid #ead9c2;
+        border: 1px solid var(--border);
         display: flex;
         align-items: center;
         justify-content: center;
         font-size: 20px;
+        cursor: pointer;
       }
-      .call-btn.end {
-        width: 60px;
-        height: 60px;
-        background: #c0392b;
-        font-size: 24px;
-        color: #fff;
-      }
+      .call-btn.end { width: 60px; height: 60px; background: #c0392b; color: #fff; font-size: 24px; }
+
+      /* ========== Paid Reports ========== */
       .report-card {
         display: flex;
         gap: 12px;
@@ -362,10 +715,11 @@
         background: #fff;
         border-radius: 16px;
         margin-bottom: 12px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+        border: 1px solid var(--border);
       }
       .report-icon {
-        width: 46px;
-        height: 46px;
+        width: 46px; height: 46px;
         border-radius: 50%;
         display: flex;
         align-items: center;
@@ -373,667 +727,783 @@
         font-size: 22px;
         flex-shrink: 0;
       }
-      .report-info {
-        flex: 1;
-      }
-      .report-name {
-        font-weight: 800;
-        font-size: 13px;
-        margin: 0;
-      }
-      .report-desc {
-        font-size: 10px;
-        color: #8a5a44;
-        font-weight: 700;
-        margin: 2px 0;
-      }
-      .report-price {
-        font-weight: 900;
-        color: var(--purple);
-        font-size: 13px;
-      }
-      .report-tag {
-        font-size: 9px;
-        font-weight: 800;
-        color: #43a66f;
-      }
+      .report-info { flex: 1; min-width: 0; }
+      .report-name { font-weight: 900; font-size: 13px; margin: 0; }
+      .report-desc { font-size: 10px; color: #8a5a44; font-weight: 800; margin: 2px 0; line-height: 1.3; }
+      .report-price { font-weight: 900; color: var(--purple); font-size: 13px; }
+      .report-tag { font-size: 9px; font-weight: 900; color: #43a66f; }
+
+      /* ========== Zodiac Horoscope (RESPONSIVE - all 12 signs fit) ========== */
       .zodiac-grid {
         display: grid;
-        grid-template-columns: repeat(4, 1fr);
-        gap: 12px;
+        gap: 10px;
+        width: 100%;
       }
+      /* Mobile (9:16 portrait) — 2 columns */
+      @media (max-width: 480px) { .zodiac-grid { grid-template-columns: repeat(2, 1fr); } }
+      /* Tablet — 3 columns */
+      @media (min-width: 481px) and (max-width: 1024px) { .zodiac-grid { grid-template-columns: repeat(3, 1fr); } }
+      /* Desktop — 4 columns */
+      @media (min-width: 1025px) { .zodiac-grid { grid-template-columns: repeat(4, 1fr); } }
+
       .zodiac-card {
         background: #fff;
         border-radius: 18px;
-        padding: 14px;
+        padding: 12px 8px;
         text-align: center;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 5px;
+        min-height: 140px;
+        justify-content: center;
+        border: 1px solid var(--border);
       }
-      .zodiac-symbol {
-        font-size: 22px;
-        margin-bottom: 6px;
-      }
-      .zodiac-name {
-        font-weight: 800;
-        font-size: 13px;
-        margin: 4px 0;
-      }
-      .zodiac-date {
-        font-size: 10px;
-        color: #8a7a6a;
-      }
-      .zodiac-text {
-        font-size: 10px;
-        color: #5c2a12;
-        margin-top: 6px;
-      }
+      .zodiac-symbol { font-size: 20px; margin-bottom: 3px; }
+      .zodiac-name { font-weight: 900; font-size: 12px; margin: 1px 0; }
+      .zodiac-date { font-size: 9px; color: #8a7a6a; margin-bottom: 5px; }
+      .zodiac-text { font-size: 9.5px; color: #5c2a12; line-height: 1.25; margin-top: auto; }
+
       .view-toggle {
         display: flex;
         gap: 6px;
         margin-bottom: 12px;
+        overflow-x: auto;
       }
       .view-btn {
-        flex: 1;
+        flex: 0 0 auto;
         text-align: center;
-        padding: 7px 0;
+        padding: 7px 14px;
         border-radius: 9px;
         font-size: 11px;
-        font-weight: 700;
-        cursor: pointer;
-      }
-      .view-btn.active {
-        background: #c2410c;
-        color: #fff;
-      }
-      .language-bar {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        padding: 10px 12px;
+        font-weight: 900;
         background: #f6efe6;
-        border: 1px solid #ead9c2;
-        border-radius: 14px;
-        margin-bottom: 12px;
-      }
-      .language-icon { font-size: 14px; }
-      .language-select {
-        flex: 1;
-        height: 34px;
-        border-radius: 14px;
-        background: #f6efe6;
-        border: 1px solid #ead9c2;
-        display: flex;
-        align-items: center;
-        padding: 0 12px;
-        font-size: 11px;
+        border: 1px solid var(--border);
         color: #8a7a6a;
+        white-space: nowrap;
       }
+      .view-btn.active { background: var(--saffron); color: #fff; border-color: var(--saffron); }
+
+      /* ========== Desktop Full-Screen Layout ========== */
+      @media (min-width: 1025px) {
+        .app-shell {
+          flex-direction: row;
+          align-items: flex-start;
+          justify-content: center;
+          padding: 40px 20px;
+          gap: 40px;
+        }
+        .phone-frame {
+          max-width: 430px;
+          flex-shrink: 0;
+        }
+        .desktop-panel {
+          flex: 1;
+          max-width: 640px;
+          display: flex;
+          flex-direction: column;
+          gap: 24px;
+        }
+      }
+
+      /* ========== Safe Area ========== */
+      @supports (padding: max(0px)) {
+        .screen { padding-bottom: calc(18px + env(safe-area-inset-bottom, 0)); }
+      }
+
+      /* Hide scrollbar but keep functionality */
+      .screen::-webkit-scrollbar { width: 4px; }
+      .screen::-webkit-scrollbar-thumb { background: rgba(194,65,12,0.2); border-radius: 4px; }
+
     </style>
   </head>
   <body>
-    <div class="phone-container">
-      <!-- SCREEN 1: HOME -->
-      <div class="phone">
-        <div class="statusbar">
-          <span>9:41</span>
-          <span>◔◔◔</span>
-        </div>
-        <div class="screen">
-          <div class="language-bar">
-            <span class="language-icon">🗣️</span>
-            <div class="language-select">English</div>
-          </div>
-          <div class="hero">
-            <h1>Good morning, Aanya</h1>
-            <p>Your cosmic guidance for 21 Dec 2026</p>
-            <div class="chips">
-              <span class="chip">Rashi: Vrishabh</span>
-              <span class="chip">Dasha: Vimshottari</span>
-            </div>
-          </div>
+    <!-- Devotional Background Layers -->
+    <div class="devotion-bg"></div>
+    <div class="devotion-glow"></div>
+    <div class="saffron-stripe"></div>
+    <div class="diya-glow left"></div>
+    <div class="diya-glow right"></div>
+    <div class="lotus top-left"></div>
+    <div class="lotus bottom-right"></div>
+    <div class="rudraksha"></div>
 
-          <div class="section">
-            <h2>Daily Rashifal</h2>
-            <div class="stats">
-              <div class="card">
-                <div class="title">Love</div>
-                <span class="value orange">82%</span>
-              </div>
-              <div class="card">
-                <div class="title">Career</div>
-                <span class="value purple">74%</span>
-              </div>
-              <div class="card" style="grid-column: span 2;">
-                <div class="title">Wellbeing</div>
-                <span class="value purple">88%</span>
-              </div>
-            </div>
+    <div class="app-shell">
+      <!-- ========== LOGIN SCREEN (shown until login) ========== -->
+      <div class="phone-frame login-screen" id="loginFrame">
+        <div class="login-card">
+          <div class="logo-row">
+            <div class="logo-icon">🕉️</div>
+            <div class="logo-text">MyAstro AI</div>
           </div>
+          <h1>वैदिक ज्योतिष</h1>
+          <p class="sub">Sign in to access your Kundli, Panchang & AI Astrologer</p>
 
-          <div class="section">
-            <h2>Panchang</h2>
-            <div class="panchang">
-              <p><strong>Tithi:</strong> Chaturthi</p>
-              <p><strong>Nakshatra:</strong> Anuradha</p>
-              <p><strong>Rahu Kaal:</strong> 1:30 PM - 3:00 PM</p>
-            </div>
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" class="input-field" placeholder="you@example.com" />
           </div>
+          <div class="form-group">
+            <label>Password</label>
+            <input type="password" class="input-field" placeholder="••••••••" />
+          </div>
+          <button class="login-btn" onclick="handleLogin()">Login</button>
 
-          <div class="section">
-            <h2>Today's Muhurat</h2>
-            <div class="muhurat">
-              <div>✨</div>
-              <div>Shubh Muhurat: 11:30 AM - 12:30 PM for new ventures and financial planning.</div>
-            </div>
-          </div>
-        </div>
-        <div class="fab">✦</div>
-        <div class="bottom-nav">
-          <div class="nav-item active">Home</div>
-          <div class="nav-item">Kundli</div>
-          <div class="nav-item">AI</div>
-          <div class="nav-item">Panchang</div>
-          <div class="nav-item">Consult</div>
-        </div>
-      </div>
+          <div class="divider"><span>OR</span></div>
+          <button class="google-btn" onclick="handleGoogleLogin()">Continue with Google</button>
 
-      <!-- SCREEN 2: KUNDLI -->
-      <div class="phone">
-        <div class="statusbar">
-          <span>9:41</span>
-          <span>◔◔◔</span>
-        </div>
-        <div class="screen">
-          <div class="appbar">
-            <div class="appbar-icon">✦</div>
-            <div class="appbar-title">Your Kundli</div>
-          </div>
-          <div class="language-bar">
-            <span class="language-icon">🗣️</span>
-            <div class="language-select">English</div>
-          </div>
-          <div class="card" style="text-align:center;">
-            <div class="title">Birth Chart</div>
-            <div style="font-size:13px;font-weight:700;color:#5c2a12;margin:8px 0;">Aanya Sharma · 18 May 1996 · 06:42 AM</div>
-            <div style="font-size:12px;color:#8a7a6a;">Bengaluru, Karnataka</div>
-            <div style="width:120px;height:120px;margin:16px auto;border-radius:50%;border:8px solid #c2410c;background:radial-gradient(circle at 35% 35%, #f3d9b8, #d9a066);display:flex;align-items:center;justify-content:center;color:#7c2d12;font-weight:800;">KUNDLI</div>
-          </div>
-          <div class="section">
-            <h2>Planetary Positions</h2>
-            <div class="card">
-              <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee;">
-                <span>Ascendant</span><strong>Scorpio ♏</strong>
-              </div>
-              <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee;">
-                <span>Moon Sign</span><strong>Leo ♌</strong>
-              </div>
-              <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee;">
-                <span>Sun Sign</span><strong>Sagittarius ♐</strong>
-              </div>
-              <div style="display:flex;justify-content:space-between;padding:8px 0;">
-                <span>Dasha</span><strong>Venus · Mercury</strong>
-              </div>
-            </div>
+          <div class="register-link">
+            New to MyAstro? <a href="#" onclick="handleRegister()">Create Account</a>
           </div>
         </div>
       </div>
 
-      <!-- SCREEN 3: AI ASTROLOGER DIRECTORY -->
-      <div class="phone">
-        <div class="statusbar">
-          <span>9:41</span>
-          <span>◔◔◔</span>
+      <!-- ========== APP CONTENT (hidden until login) ========== -->
+      <div class="app-content" id="appContent">
+
+        <!-- Desktop-only side panel -->
+        <div class="desktop-panel" style="display: none;">
+          <div class="hero" style="margin-bottom: 0;">
+            <h1>MyAstro AI</h1>
+            <p>Vedic astrology, Kundli, Panchang & AI Astrologer — full-screen web view</p>
+          </div>
+          <div class="section">
+            <h2>Today's Zodiac — All Signs</h2>
+            <div class="zodiac-grid" id="desktopZodiac"></div>
+          </div>
         </div>
-        <div class="screen">
-          <div class="appbar">
-            <div class="appbar-icon">✦</div>
-            <div class="appbar-title">AI Astrologer</div>
-            <div style="margin-left:auto;font-size:11px;font-weight:800;color:#c2410c;">12 guides</div>
+
+        <!-- SCREEN 1: HOME -->
+        <div class="phone-frame">
+          <div class="statusbar">
+            <span>9:41</span>
+            <span>🕉️🪔🙏</span>
           </div>
-          <div class="language-bar">
-            <span class="language-icon">🗣️</span>
-            <div class="language-select">English</div>
-          </div>
-          <div class="card" style="padding:12px;">
-            <div style="display:flex;gap:8px;align-items:center;">
-              <div style="flex:1;height:34px;border-radius:14px;background:#f6efe6;border:1px solid #ead9c2;display:flex;align-items:center;padding:0 12px;font-size:11px;color:#8a7a6a;">Search name, specialty or language</div>
-              <div style="padding:8px 12px;border-radius:14px;background:rgba(194,65,12,0.12);color:#c2410c;font-size:11px;font-weight:800;">Online now</div>
+          <div class="screen" id="screen-home">
+            <div class="language-bar">
+              <span class="language-icon">🗣️</span>
+              <div class="language-select">English</div>
+            </div>
+            <div class="hero">
+              <h1>Good morning, <span id="userName">Aanya</span></h1>
+              <p>Your cosmic guidance for 21 Dec 2026</p>
+              <div class="chips">
+                <span class="chip">Rashi: Vrishabh</span>
+                <span class="chip">Dasha: Vimshottari</span>
+              </div>
+            </div>
+
+            <div class="section">
+              <h2>Daily Rashifal</h2>
+              <div class="stats">
+                <div class="card">
+                  <div class="title">Love</div>
+                  <span class="value orange">82%</span>
+                </div>
+                <div class="card">
+                  <div class="title">Career</div>
+                  <span class="value purple">74%</span>
+                </div>
+                <div class="card" style="grid-column: span 2;">
+                  <div class="title">Wellbeing</div>
+                  <span class="value purple">88%</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="section">
+              <h2>Panchang</h2>
+              <div class="panchang">
+                <p><strong>Tithi:</strong> Chaturthi</p>
+                <p><strong>Nakshatra:</strong> Anuradha</p>
+                <p><strong>Rahu Kaal:</strong> 1:30 PM - 3:00 PM</p>
+              </div>
+            </div>
+
+            <div class="section">
+              <h2>Today's Muhurat</h2>
+              <div class="muhurat">
+                <div>✨</div>
+                <div>Shubh Muhurat: 11:30 AM - 12:30 PM for new ventures and financial planning.</div>
+              </div>
             </div>
           </div>
 
-          <div class="section">
-            <h2>Vedic</h2>
+          <div class="fab">✦</div>
+
+          <div class="bottom-nav">
+            <div class="nav-item active">Home</div>
+            <div class="nav-item">Kundli</div>
+            <div class="nav-item">AI</div>
+            <div class="nav-item">Panchang</div>
+            <div class="nav-item">Consult</div>
+          </div>
+        </div>
+
+        <!-- SCREEN 2: KUNDLI -->
+        <div class="phone-frame">
+          <div class="statusbar">
+            <span>9:41</span>
+            <span>🕉️🪔🙏</span>
+          </div>
+          <div class="screen">
+            <div class="appbar">
+              <div class="appbar-icon">✦</div>
+              <div class="appbar-title">Your Kundli</div>
+            </div>
+            <div class="language-bar">
+              <span class="language-icon">🗣️</span>
+              <div class="language-select">English</div>
+            </div>
+            <div class="card" style="text-align:center;">
+              <div class="title">Birth Chart</div>
+              <div style="font-size:13px;font-weight:900;color:#5c2a12;margin:8px 0;">Aanya Sharma · 18 May 1996 · 06:42 AM</div>
+              <div style="font-size:12px;color:#8a7a6a;">Bengaluru, Karnataka</div>
+              <div style="width:120px;height:120px;margin:16px auto;border-radius:50%;border:8px solid #c2410c;background:radial-gradient(circle at 35% 35%, #f3d9b8, #d9a066);display:flex;align-items:center;justify-content:center;color:#7c2d12;font-weight:900;">KUNDLI</div>
+            </div>
+            <div class="section">
+              <h2>Planetary Positions</h2>
+              <div class="card">
+                <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee;">
+                  <span>Ascendant</span><strong>Scorpio ♏</strong>
+                </div>
+                <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee;">
+                  <span>Moon Sign</span><strong>Leo ♌</strong>
+                </div>
+                <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee;">
+                  <span>Sun Sign</span><strong>Sagittarius ♐</strong>
+                </div>
+                <div style="display:flex;justify-content:space-between;padding:8px 0;">
+                  <span>Dasha</span><strong>Venus · Mercury</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SCREEN 3: AI ASTROLOGER DIRECTORY -->
+        <div class="phone-frame">
+          <div class="statusbar">
+            <span>9:41</span>
+            <span>🕉️🪔🙏</span>
+          </div>
+          <div class="screen">
+            <div class="appbar">
+              <div class="appbar-icon">✦</div>
+              <div class="appbar-title">AI Astrologer</div>
+              <div style="margin-left:auto;font-size:11px;font-weight:900;color:#c2410c;">12 guides</div>
+            </div>
+            <div class="language-bar">
+              <span class="language-icon">🗣️</span>
+              <div class="language-select">English</div>
+            </div>
+            <div class="card" style="padding:12px;">
+              <div style="display:flex;gap:8px;align-items:center;">
+                <div style="flex:1;height:34px;border-radius:14px;background:#f6efe6;border:1px solid #ead9c2;display:flex;align-items:center;padding:0 12px;font-size:11px;color:#8a7a6a;">Search name, specialty or language</div>
+                <div style="padding:8px 12px;border-radius:14px;background:rgba(194,65,12,0.12);color:#c2410c;font-size:11px;font-weight:900;">Online now</div>
+              </div>
+            </div>
+
+            <div class="section">
+              <h2>Vedic</h2>
+              <div class="guide-card">
+                <img src="assets/astrologers/avatar_1.png" alt="Aarav Sastry" class="guide-avatar">
+                <div class="guide-info">
+                  <p class="guide-name">Aarav Sastry</p>
+                  <p class="guide-title">The Divine Youth · Vedic Jyotish</p>
+                  <div class="guide-meta">
+                    <span class="guide-status online"></span>
+                    <span>₹49/min</span>
+                    <span>★ 4.8 · 2 yrs</span>
+                  </div>
+                </div>
+              </div>
+              <div class="guide-card">
+                <img src="assets/astrologers/avatar_2.png" alt="Vedant Chawla" class="guide-avatar">
+                <div class="guide-info">
+                  <p class="guide-name">Vedant Chawla</p>
+                  <p class="guide-title">The Vedic Scholar</p>
+                  <div class="guide-meta">
+                    <span class="guide-status online"></span>
+                    <span>₹69/min</span>
+                    <span>★ 4.9 · 22 yrs</span>
+                  </div>
+                </div>
+              </div>
+              <div class="guide-card">
+                <img src="assets/astrologers/avatar_3.png" alt="Soham Bhatt" class="guide-avatar">
+                <div class="guide-info">
+                  <p class="guide-name">Soham Bhatt</p>
+                  <p class="guide-title">The Ancient Sage</p>
+                  <div class="guide-meta">
+                    <span class="guide-status online"></span>
+                    <span>₹59/min</span>
+                    <span>★ 4.9 · 45 yrs</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="section">
+              <h2>Love & Marriage</h2>
+              <div class="guide-card">
+                <img src="assets/astrologers/Ishita Rao.png" alt="Ishita Rao" class="guide-avatar">
+                <div class="guide-info">
+                  <p class="guide-name">Ishita Rao</p>
+                  <p class="guide-title">Love & Marriage Astrologer</p>
+                  <div class="guide-meta">
+                    <span class="guide-status online"></span>
+                    <span>₹21/min</span>
+                    <span>★ 4.8 · 8 yrs</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="section">
+              <h2>Tarot & Intuition</h2>
+              <div class="guide-card">
+                <img src="assets/astrologers/Vivaan shah.png" alt="Vivaan Shah" class="guide-avatar">
+                <div class="guide-info">
+                  <p class="guide-name">Vivaan Shah</p>
+                  <p class="guide-title">Tarot Oracle</p>
+                  <div class="guide-meta">
+                    <span class="guide-status online"></span>
+                    <span>₹17/min</span>
+                    <span>★ 4.7 · 6 yrs</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="section">
+              <h2>Vastu & Harmony</h2>
+              <div class="guide-card">
+                <img src="assets/astrologers/Aditya Malhotra.png" alt="Aditya Malhotra" class="guide-avatar">
+                <div class="guide-info">
+                  <p class="guide-name">Aditya Malhotra</p>
+                  <p class="guide-title">Vastu & Harmony Guide</p>
+                  <div class="guide-meta">
+                    <span class="guide-status online"></span>
+                    <span>₹15/min</span>
+                    <span>★ 4.8 · 12 yrs</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="section">
+              <h2>Career & Finance</h2>
+              <div class="guide-card">
+                <img src="assets/astrologers/Nikhil verma.png" alt="Nikhil Verma" class="guide-avatar">
+                <div class="guide-info">
+                  <p class="guide-name">Nikhil Verma</p>
+                  <p class="guide-title">Career & Finance Astrologer</p>
+                  <div class="guide-meta">
+                    <span class="guide-status online"></span>
+                    <span>₹26/min</span>
+                    <span>★ 4.9 · 11 yrs</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="section">
+              <h2>Health & Wellness</h2>
+              <div class="guide-card">
+                <img src="assets/astrologers/Dr. Maitri Kulkarni.png" alt="Dr. Maitri Kulkarni" class="guide-avatar">
+                <div class="guide-info">
+                  <p class="guide-name">Dr. Maitri Kulkarni</p>
+                  <p class="guide-title">Holistic Health Guide</p>
+                  <div class="guide-meta">
+                    <span class="guide-status online"></span>
+                    <span>₹22/min</span>
+                    <span>★ 4.8 · 9 yrs</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="section">
+              <h2>Family & Children</h2>
+              <div class="guide-card">
+                <img src="assets/astrologers/Gauri Menon.png" alt="Gauri Menon" class="guide-avatar">
+                <div class="guide-info">
+                  <p class="guide-name">Gauri Menon</p>
+                  <p class="guide-title">Family Astrologer</p>
+                  <div class="guide-meta">
+                    <span class="guide-status offline"></span>
+                    <span>₹16/min</span>
+                    <span>★ 4.7 · 14 yrs</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SCREEN 4: AI CHAT -->
+        <div class="phone-frame">
+          <div class="statusbar">
+            <span>9:41</span>
+            <span>🕉️🪔🙏</span>
+          </div>
+          <div class="screen">
+            <div class="appbar">
+              <div class="appbar-icon">💬</div>
+              <div class="appbar-title">Chat · Aarav Sastry</div>
+              <div style="margin-left:auto;font-size:11px;font-weight:900;color:#c2410c;">History</div>
+            </div>
             <div class="guide-card">
               <img src="assets/astrologers/avatar_1.png" alt="Aarav Sastry" class="guide-avatar">
               <div class="guide-info">
                 <p class="guide-name">Aarav Sastry</p>
-                <p class="guide-title">The Divine Youth · Vedic Jyotish</p>
-                <div class="guide-meta">
-                  <span class="guide-status online"></span>
-                  <span>₹49/min</span>
-                  <span>★ 4.8 · 2 yrs</span>
+                <p class="guide-title">AI GUIDE · The Divine Youth</p>
+              </div>
+              <div class="guide-meta" style="margin-left:auto;">
+                <span class="guide-price">₹49/min</span><br>
+                <span style="font-size:9px;color:#8a7a6a;">5 languages</span>
+              </div>
+            </div>
+            <div class="chat-notice">
+              <div>🌟</div>
+              <div>First chat with Aarav Sastry is FREE · no card needed</div>
+            </div>
+            <div class="language-bar">
+              <span class="language-icon">🗣️</span>
+              <div class="language-select">English</div>
+            </div>
+            <div class="section">
+              <h2>Suggested</h2>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <span class="suggested-chip">Career timing</span>
+                <span class="suggested-chip">Understand my dasha</span>
+                <span class="suggested-chip">Marriage yog</span>
+              </div>
+            </div>
+            <div class="section">
+              <h2>Messages</h2>
+              <div class="chat-row ai">
+                <img src="assets/astrologers/avatar_1.png" alt="Aarav Sastry" class="chat-avatar">
+                <div class="chat-bubble ai">Namaste, I am Aarav Sastry. I can help you explore D1 chart and classical Jyotish with a thoughtful, personalized reading.</div>
+              </div>
+              <div class="chat-row user">
+                <div class="chat-bubble user">What should I focus on?</div>
+              </div>
+            </div>
+            <div class="section">
+              <h2>Input</h2>
+              <div class="input-row">
+                <div class="input-icon">🎤</div>
+                <div class="input-field">Ask Aarav Sastry…</div>
+                <div class="send-btn">➤</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SCREEN 5: AI VOICE CALL -->
+        <div class="phone-frame">
+          <div class="statusbar">
+            <span>9:41</span>
+            <span>🕉️🪔🙏</span>
+          </div>
+          <div class="call-screen">
+            <div class="appbar">
+              <div class="appbar-icon">📞</div>
+              <div class="appbar-title">AI Call · Aarav Sastry</div>
+              <div style="margin-left:auto;font-size:11px;font-weight:900;color:#c2410c;">Voice</div>
+            </div>
+            <div class="language-bar">
+              <span class="language-icon">🗣️</span>
+              <div class="language-select">English</div>
+            </div>
+            <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;">
+              <div class="call-avatar-wrap">
+                <img src="assets/astrologers/avatar_1.png" alt="Aarav Sastry">
+              </div>
+              <div class="call-name">Aarav Sastry</div>
+              <div class="call-status">● AI ASTROLOGER · SPEAKING</div>
+              <div class="call-sub">Listening · talking in real time</div>
+              <div class="waveform">
+                <div class="wave-bar" style="height:16px;background:#c2410c;"></div>
+                <div class="wave-bar" style="height:26px;background:#e07b39;"></div>
+                <div class="wave-bar" style="height:12px;background:#c2410c;"></div>
+                <div class="wave-bar" style="height:30px;background:#8a5a44;"></div>
+                <div class="wave-bar" style="height:18px;background:#c2410c;"></div>
+                <div class="wave-bar" style="height:8px;background:#e07b39;"></div>
+                <div class="wave-bar" style="height:24px;background:#c2410c;"></div>
+              </div>
+              <div class="call-timer-label">Call timer</div>
+              <div class="call-timer">02:14</div>
+              <div class="call-est">Est. ₹0 · First call FREE</div>
+            </div>
+          </div>
+          <div class="call-controls">
+            <div class="call-btn">🎙️</div>
+            <div class="call-btn">🔊</div>
+            <div class="call-btn end">📵</div>
+          </div>
+        </div>
+
+        <!-- SCREEN 6: PAID REPORTS -->
+        <div class="phone-frame">
+          <div class="statusbar">
+            <span>9:41</span>
+            <span>🕉️🪔🙏</span>
+          </div>
+          <div class="screen">
+            <div class="appbar">
+              <div class="appbar-icon">💼</div>
+              <div class="appbar-title">Paid Reports</div>
+              <div style="margin-left:auto;font-size:11px;font-weight:900;color:#c2410c;">All</div>
+            </div>
+            <div class="language-bar">
+              <span class="language-icon">🗣️</span>
+              <div class="language-select">English</div>
+            </div>
+            <div class="section">
+              <h2>Premium Reports</h2>
+              <div class="report-card">
+                <div class="report-icon">📄</div>
+                <div class="report-info">
+                  <p class="report-name">Personalized Horoscope</p>
+                  <p class="report-desc">Birth chart based life predictions</p>
+                </div>
+                <div style="text-align:right;">
+                  <div class="report-price">₹299</div>
+                  <div class="report-tag">Best seller</div>
+                </div>
+              </div>
+              <div class="report-card">
+                <div class="report-icon">💍</div>
+                <div class="report-info">
+                  <p class="report-name">Marriage Report</p>
+                  <p class="report-desc">Compatibility and union insights</p>
+                </div>
+                <div style="text-align:right;">
+                  <div class="report-price">₹299</div>
+                  <div class="report-tag">Love</div>
+                </div>
+              </div>
+              <div class="report-card">
+                <div class="report-icon">💼</div>
+                <div class="report-info">
+                  <p class="report-name">Career / Job Report</p>
+                  <p class="report-desc">Career timing analysis</p>
+                </div>
+                <div style="text-align:right;">
+                  <div class="report-price">₹299</div>
+                  <div class="report-tag">Career</div>
+                </div>
+              </div>
+              <div class="report-card">
+                <div class="report-icon">💰</div>
+                <div class="report-info">
+                  <p class="report-name">Finance Report</p>
+                  <p class="report-desc">Financial astrology guidance</p>
+                </div>
+                <div style="text-align:right;">
+                  <div class="report-price">₹299</div>
+                  <div class="report-tag">Finance</div>
+                </div>
+              </div>
+              <div class="report-card">
+                <div class="report-icon">🌿</div>
+                <div class="report-info">
+                  <p class="report-name">Health & Fitness</p>
+                  <p class="report-desc">Wellness and planetary care</p>
+                </div>
+                <div style="text-align:right;">
+                  <div class="report-price">₹299</div>
+                  <div class="report-tag">Health</div>
+                </div>
+              </div>
+              <div class="report-card">
+                <div class="report-icon">📜</div>
+                <div class="report-info">
+                  <p class="report-name">Varshphal (Annual)</p>
+                  <p class="report-desc">Full year predictions</p>
+                </div>
+                <div style="text-align:right;">
+                  <div class="report-price">₹299</div>
+                  <div class="report-tag">Annual</div>
                 </div>
               </div>
             </div>
-            <div class="guide-card">
-              <img src="assets/astrologers/avatar_2.png" alt="Vedant Chawla" class="guide-avatar">
-              <div class="guide-info">
-                <p class="guide-name">Vedant Chawla</p>
-                <p class="guide-title">The Vedic Scholar</p>
-                <div class="guide-meta">
-                  <span class="guide-status online"></span>
-                  <span>₹69/min</span>
-                  <span>★ 4.9 · 22 yrs</span>
-                </div>
-              </div>
-            </div>
-            <div class="guide-card">
-              <img src="assets/astrologers/avatar_3.png" alt="Soham Bhatt" class="guide-avatar">
-              <div class="guide-info">
-                <p class="guide-name">Soham Bhatt</p>
-                <p class="guide-title">The Ancient Sage</p>
-                <div class="guide-meta">
-                  <span class="guide-status online"></span>
-                  <span>₹59/min</span>
-                  <span>★ 4.9 · 45 yrs</span>
-                </div>
-              </div>
-            </div>
           </div>
+        </div>
 
-          <div class="section">
-            <h2>Love & Marriage</h2>
-            <div class="guide-card">
-              <img src="assets/astrologers/Ishita Rao.png" alt="Ishita Rao" class="guide-avatar">
-              <div class="guide-info">
-                <p class="guide-name">Ishita Rao</p>
-                <p class="guide-title">Love & Marriage Astrologer</p>
-                <div class="guide-meta">
-                  <span class="guide-status online"></span>
-                  <span>₹21/min</span>
-                  <span>★ 4.8 · 8 yrs</span>
-                </div>
+        <!-- SCREEN 7: ZODIAC HOROSCOPE (FIXED - all 12 signs fit one page) -->
+        <div class="phone-frame">
+          <div class="statusbar">
+            <span>9:41</span>
+            <span>🕉️🪔🙏</span>
+          </div>
+          <div class="screen">
+            <div class="appbar">
+              <div class="appbar-icon">♈</div>
+              <div class="appbar-title">Zodiac Horoscope</div>
+              <div style="margin-left:auto;font-size:11px;font-weight:900;color:#c2410c;">2026</div>
+            </div>
+            <div class="language-bar">
+              <span class="language-icon">🗣️</span>
+              <div class="language-select">English</div>
+            </div>
+            <div class="hero">
+              <h1>Daily Horoscope</h1>
+              <p>Thursday, 06 Nov 2026 · All 12 signs</p>
+              <div class="view-toggle">
+                <div class="view-btn active">Today</div>
+                <div class="view-btn">Weekly</div>
+                <div class="view-btn">Monthly</div>
+                <div class="view-btn">Yearly</div>
               </div>
             </div>
-          </div>
-
-          <div class="section">
-            <h2>Tarot & Intuition</h2>
-            <div class="guide-card">
-              <img src="assets/astrologers/Vivaan shah.png" alt="Vivaan Shah" class="guide-avatar">
-              <div class="guide-info">
-                <p class="guide-name">Vivaan Shah</p>
-                <p class="guide-title">Tarot Oracle</p>
-                <div class="guide-meta">
-                  <span class="guide-status online"></span>
-                  <span>₹17/min</span>
-                  <span>★ 4.7 · 6 yrs</span>
+            <div class="section">
+              <h2>Today's Signs</h2>
+              <div class="zodiac-grid">
+                <div class="zodiac-card">
+                  <div class="zodiac-symbol">♈</div>
+                  <div class="zodiac-name">Aries</div>
+                  <div class="zodiac-date">Nov 06</div>
+                  <div class="zodiac-text">Smile as it is best antidote for all your problems.</div>
                 </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="section">
-            <h2>Vastu & Harmony</h2>
-            <div class="guide-card">
-              <img src="assets/astrologers/Aditya Malhotra.png" alt="Aditya Malhotra" class="guide-avatar">
-              <div class="guide-info">
-                <p class="guide-name">Aditya Malhotra</p>
-                <p class="guide-title">Vastu & Harmony Guide</p>
-                <div class="guide-meta">
-                  <span class="guide-status online"></span>
-                  <span>₹15/min</span>
-                  <span>★ 4.8 · 12 yrs</span>
+                <div class="zodiac-card">
+                  <div class="zodiac-symbol">♉</div>
+                  <div class="zodiac-name">Taurus</div>
+                  <div class="zodiac-date">Nov 06</div>
+                  <div class="zodiac-text">Great day to raise capital or collect outstanding debts.</div>
                 </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="section">
-            <h2>Career & Finance</h2>
-            <div class="guide-card">
-              <img src="assets/astrologers/Nikhil verma.png" alt="Nikhil Verma" class="guide-avatar">
-              <div class="guide-info">
-                <p class="guide-name">Nikhil Verma</p>
-                <p class="guide-title">Career & Finance Astrologer</p>
-                <div class="guide-meta">
-                  <span class="guide-status online"></span>
-                  <span>₹26/min</span>
-                  <span>★ 4.9 · 11 yrs</span>
+                <div class="zodiac-card">
+                  <div class="zodiac-symbol">♊</div>
+                  <div class="zodiac-name">Gemini</div>
+                  <div class="zodiac-date">Nov 06</div>
+                  <div class="zodiac-text">Easy to communicate and share ideas today.</div>
                 </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="section">
-            <h2>Health & Wellness</h2>
-            <div class="guide-card">
-              <img src="assets/astrologers/Dr. Maitri Kulkarni.png" alt="Dr. Maitri Kulkarni" class="guide-avatar">
-              <div class="guide-info">
-                <p class="guide-name">Dr. Maitri Kulkarni</p>
-                <p class="guide-title">Holistic Health Guide</p>
-                <div class="guide-meta">
-                  <span class="guide-status online"></span>
-                  <span>₹22/min</span>
-                  <span>★ 4.8 · 9 yrs</span>
+                <div class="zodiac-card">
+                  <div class="zodiac-symbol">♋</div>
+                  <div class="zodiac-name">Cancer</div>
+                  <div class="zodiac-date">Nov 06</div>
+                  <div class="zodiac-text">Home and emotional matters need gentle attention.</div>
                 </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="section">
-            <h2>Family & Children</h2>
-            <div class="guide-card">
-              <img src="assets/astrologers/Gauri Menon.png" alt="Gauri Menon" class="guide-avatar">
-              <div class="guide-info">
-                <p class="guide-name">Gauri Menon</p>
-                <p class="guide-title">Family Astrologer</p>
-                <div class="guide-meta">
-                  <span class="guide-status offline"></span>
-                  <span>₹16/min</span>
-                  <span>★ 4.7 · 14 yrs</span>
+                <div class="zodiac-card">
+                  <div class="zodiac-symbol">♌</div>
+                  <div class="zodiac-name">Leo</div>
+                  <div class="zodiac-date">Nov 06</div>
+                  <div class="zodiac-text">Leadership and creative work shine today.</div>
+                </div>
+                <div class="zodiac-card">
+                  <div class="zodiac-symbol">♍</div>
+                  <div class="zodiac-name">Virgo</div>
+                  <div class="zodiac-date">Nov 06</div>
+                  <div class="zodiac-text">Health routines and details need care today.</div>
+                </div>
+                <div class="zodiac-card">
+                  <div class="zodiac-symbol">♎</div>
+                  <div class="zodiac-name">Libra</div>
+                  <div class="zodiac-date">Nov 06</div>
+                  <div class="zodiac-text">Relationships and harmony need balance.</div>
+                </div>
+                <div class="zodiac-card">
+                  <div class="zodiac-symbol">♏</div>
+                  <div class="zodiac-name">Scorpio</div>
+                  <div class="zodiac-date">Nov 06</div>
+                  <div class="zodiac-text">Deep transformation and research bring strength.</div>
+                </div>
+                <div class="zodiac-card">
+                  <div class="zodiac-symbol">♐</div>
+                  <div class="zodiac-name">Sagittarius</div>
+                  <div class="zodiac-date">Nov 06</div>
+                  <div class="zodiac-text">Adventure and learning call. Expand your horizons.</div>
+                </div>
+                <div class="zodiac-card">
+                  <div class="zodiac-symbol">♑</div>
+                  <div class="zodiac-name">Capricorn</div>
+                  <div class="zodiac-date">Nov 06</div>
+                  <div class="zodiac-text">Patient growth is rewarded. Build on practical strengths.</div>
+                </div>
+                <div class="zodiac-card">
+                  <div class="zodiac-symbol">♒</div>
+                  <div class="zodiac-name">Aquarius</div>
+                  <div class="zodiac-date">Nov 06</div>
+                  <div class="zodiac-text">Innovation and friendship bring opportunities.</div>
+                </div>
+                <div class="zodiac-card">
+                  <div class="zodiac-symbol">♓</div>
+                  <div class="zodiac-name">Pisces</div>
+                  <div class="zodiac-date">Nov 06</div>
+                  <div class="zodiac-text">Spiritual and creative pursuits are favored.</div>
                 </div>
               </div>
             </div>
           </div>
         </div>
-      </div>
 
-      <!-- SCREEN 4: AI CHAT -->
-      <div class="phone">
-        <div class="statusbar">
-          <span>9:41</span>
-          <span>◔◔◔</span>
-        </div>
-        <div class="screen">
-          <div class="appbar">
-            <div class="appbar-icon">💬</div>
-            <div class="appbar-title">Chat · Aarav Sastry</div>
-            <div style="margin-left:auto;font-size:11px;font-weight:800;color:#c2410c;">History</div>
-          </div>
-          <div class="guide-card">
-            <img src="assets/astrologers/avatar_1.png" alt="Aarav Sastry" class="guide-avatar">
-            <div class="guide-info">
-              <p class="guide-name">Aarav Sastry</p>
-              <p class="guide-title">AI GUIDE · The Divine Youth</p>
-            </div>
-            <div class="guide-meta" style="margin-left:auto;">
-              <span class="guide-price">₹49/min</span><br>
-              <span style="font-size:9px;color:#8a7a6a;">5 languages</span>
-            </div>
-          </div>
-          <div class="card" style="display:flex;align-items:center;gap:8px;padding:10px 12px;background:linear-gradient(135deg,#fff7ea,#ffe8c7);border:1px solid #f0c987;">
-            <div style="font-size:16px;">🌟</div>
-            <div style="font-size:11px;font-weight:800;color:#8a5a00;">First chat with Aarav Sastry is FREE · no card needed</div>
-          </div>
-          <div class="language-bar">
-            <span class="language-icon">🗣️</span>
-            <div class="language-select">English</div>
-          </div>
-          <div class="section">
-            <h2>Suggested</h2>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <span class="suggested-chip">Career timing</span>
-              <span class="suggested-chip">Understand my dasha</span>
-              <span class="suggested-chip">Marriage yog</span>
-            </div>
-          </div>
-          <div class="section">
-            <h2>Messages</h2>
-            <div class="chat-row ai">
-              <img src="assets/astrologers/avatar_1.png" alt="Aarav Sastry" class="chat-avatar">
-              <div class="chat-bubble ai">Namaste, I am Aarav Sastry. I can help you explore D1 chart and classical Jyotish with a thoughtful, personalized reading.</div>
-            </div>
-            <div class="chat-row user">
-              <div class="chat-bubble user">What should I focus on?</div>
-            </div>
-          </div>
-          <div class="section">
-            <h2>Input</h2>
-            <div class="input-row">
-              <div class="input-icon">🎤</div>
-              <div class="input-field">Ask Aarav Sastry…</div>
-              <div class="send-btn">➤</div>
-            </div>
-          </div>
-        </div>
-      </div>
+      </div> <!-- app-content -->
 
-      <!-- SCREEN 5: AI VOICE CALL -->
-      <div class="phone">
-        <div class="statusbar">
-          <span>9:41</span>
-          <span>◔◔◔</span>
-        </div>
-        <div class="screen" style="display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;">
-          <div class="appbar">
-            <div class="appbar-icon">📞</div>
-            <div class="appbar-title">AI Call · Aarav Sastry</div>
-            <div style="margin-left:auto;font-size:11px;font-weight:800;color:#c2410c;">Voice</div>
-          </div>
-          <div class="language-bar">
-            <span class="language-icon">🗣️</span>
-            <div class="language-select">English</div>
-          </div>
-          <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;">
-            <div style="width:96px;height:96px;border-radius:50%;overflow:hidden;border:3px solid rgba(255,255,255,0.95);box-shadow:0 12px 28px rgba(194,65,12,0.45);margin-bottom:12px;">
-              <img src="assets/astrologers/avatar_1.png" alt="Aarav Sastry" style="width:100%;height:100%;object-fit:cover;border-radius:50%;">
-            </div>
-            <div style="font-weight:800;font-size:16px;margin-bottom:4px;">Aarav Sastry</div>
-            <div style="font-size:11px;font-weight:700;color:#43a66f;">● AI ASTROLOGER · SPEAKING</div>
-            <div style="font-size:11px;color:#8a7a6a;margin-bottom:24px;">Listening · talking in real time</div>
-            <div class="waveform">
-              <div class="wave-bar" style="height:16px;background:#c2410c;"></div>
-              <div class="wave-bar" style="height:26px;background:#e07b39;"></div>
-              <div class="wave-bar" style="height:12px;background:#c2410c;"></div>
-              <div class="wave-bar" style="height:30px;background:#8a5a44;"></div>
-              <div class="wave-bar" style="height:18px;background:#c2410c;"></div>
-              <div class="wave-bar" style="height:8px;background:#e07b39;"></div>
-              <div class="wave-bar" style="height:24px;background:#c2410c;"></div>
-            </div>
-            <div style="font-size:11px;font-weight:800;color:#2d1b4e;margin-top:12px;">Call timer</div>
-            <div style="font-size:22px;font-weight:900;color:#2d1b4e;margin-top:4px;">02:14</div>
-            <div style="font-size:10px;color:#8a7a6a;margin-top:2px;">Est. ₹0 · First call FREE</div>
-          </div>
-        </div>
-        <div class="call-controls">
-          <div class="call-btn">🎙️</div>
-          <div class="call-btn">🔊</div>
-          <div class="call-btn end">📵</div>
-        </div>
-      </div>
+      <script>
+        // ========== Login Module ==========
+        function handleLogin() {
+          document.getElementById('loginFrame').style.display = 'none';
+          document.getElementById('appContent').style.display = 'block';
+          // Show desktop panel on wide screens
+          updateLayout();
+        }
 
-      <!-- SCREEN 6: PAID REPORTS -->
-      <div class="phone">
-        <div class="statusbar">
-          <span>9:41</span>
-          <span>◔◔◔</span>
-        </div>
-        <div class="screen">
-          <div class="appbar">
-            <div class="appbar-icon">💼</div>
-            <div class="appbar-title">Paid Reports</div>
-            <div style="margin-left:auto;font-size:11px;font-weight:800;color:#c2410c;">All</div>
-          </div>
-          <div class="language-bar">
-            <span class="language-icon">🗣️</span>
-            <div class="language-select">English</div>
-          </div>
-          <div class="section">
-            <h2>Premium Reports</h2>
-            <div class="report-card">
-              <div class="report-icon">📄</div>
-              <div class="report-info">
-                <p class="report-name">Personalized Horoscope</p>
-                <p class="report-desc">Birth chart based life predictions</p>
-              </div>
-              <div style="text-align:right;">
-                <div class="report-price">₹299</div>
-                <div class="report-tag">Best seller</div>
-              </div>
-            </div>
-            <div class="report-card">
-              <div class="report-icon">💍</div>
-              <div class="report-info">
-                <p class="report-name">Marriage Report</p>
-                <p class="report-desc">Compatibility and union insights</p>
-              </div>
-              <div style="text-align:right;">
-                <div class="report-price">₹299</div>
-                <div class="report-tag">Love</div>
-              </div>
-            </div>
-            <div class="report-card">
-              <div class="report-icon">💼</div>
-              <div class="report-info">
-                <p class="report-name">Career / Job Report</p>
-                <p class="report-desc">Career timing analysis</p>
-              </div>
-              <div style="text-align:right;">
-                <div class="report-price">₹299</div>
-                <div class="report-tag">Career</div>
-              </div>
-            </div>
-            <div class="report-card">
-              <div class="report-icon">💰</div>
-              <div class="report-info">
-                <p class="report-name">Finance Report</p>
-                <p class="report-desc">Financial astrology guidance</p>
-              </div>
-              <div style="text-align:right;">
-                <div class="report-price">₹299</div>
-                <div class="report-tag">Finance</div>
-              </div>
-            </div>
-            <div class="report-card">
-              <div class="report-icon">🌿</div>
-              <div class="report-info">
-                <p class="report-name">Health & Fitness</p>
-                <p class="report-desc">Wellness and planetary care</p>
-              </div>
-              <div style="text-align:right;">
-                <div class="report-price">₹299</div>
-                <div class="report-tag">Health</div>
-              </div>
-            </div>
-            <div class="report-card">
-              <div class="report-icon">📜</div>
-              <div class="report-info">
-                <p class="report-name">Varshphal (Annual)</p>
-                <p class="report-desc">Full year predictions</p>
-              </div>
-              <div style="text-align:right;">
-                <div class="report-price">₹299</div>
-                <div class="report-tag">Annual</div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+        function handleGoogleLogin() {
+          alert('Google Sign-In would open OAuth popup. In production, integrate Firebase Auth.');
+          handleLogin();
+        }
 
-      <!-- SCREEN 7: ZODIAC HOROSCOPE -->
-      <div class="phone">
-        <div class="statusbar">
-          <span>9:41</span>
-          <span>◔◔◔</span>
-        </div>
-        <div class="screen">
-          <div class="appbar">
-            <div class="appbar-icon">♈</div>
-            <div class="appbar-title">Zodiac Horoscope</div>
-            <div style="margin-left:auto;font-size:11px;font-weight:800;color:#c2410c;">2026</div>
-          </div>
-          <div class="language-bar">
-            <span class="language-icon">🗣️</span>
-            <div class="language-select">English</div>
-          </div>
-          <div class="hero">
-            <h1>Daily Horoscope</h1>
-            <p>Thursday, November 6, 2026 · All signs</p>
-            <div class="chips">
-              <span class="chip">Aries</span><span class="chip">Taurus</span><span class="chip">Gemini</span><span class="chip">Cancer</span>
-              <span class="chip">Leo</span><span class="chip">Virgo</span><span class="chip">Libra</span><span class="chip">Scorpio</span>
-              <span class="chip">Sagittarius</span><span class="chip">Capricorn</span><span class="chip">Aquarius</span><span class="chip">Pisces</span>
+        function handleRegister() {
+          alert('Registration screen would open here. In production, this creates a Firestore user record.');
+        }
+
+        // ========== Desktop Panel (zodiac) ==========
+        const signs = [
+          { s: '♈', n: 'Aries', d: 'Nov 06', t: 'Smile as it is best antidote for all your problems.' },
+          { s: '♉', n: 'Taurus', d: 'Nov 06', t: 'Great day to raise capital or collect outstanding debts.' },
+          { s: '♊', n: 'Gemini', d: 'Nov 06', t: 'Easy to communicate and share ideas today.' },
+          { s: '♋', n: 'Cancer', d: 'Nov 06', t: 'Home and emotional matters need gentle attention.' },
+          { s: '♌', n: 'Leo', d: 'Nov 06', t: 'Leadership and creative work shine today.' },
+          { s: '♍', n: 'Virgo', d: 'Nov 06', t: 'Health routines and details need care today.' },
+          { s: '♎', n: 'Libra', d: 'Nov 06', t: 'Relationships and harmony need balance.' },
+          { s: '♏', n: 'Scorpio', d: 'Nov 06', t: 'Deep transformation and research bring strength.' },
+          { s: '♐', n: 'Sagittarius', d: 'Nov 06', t: 'Adventure and learning call. Expand your horizons.' },
+          { s: '♑', n: 'Capricorn', d: 'Nov 06', t: 'Patient growth is rewarded. Build on practical strengths.' },
+          { s: '♒', n: 'Aquarius', d: 'Nov 06', t: 'Innovation and friendship bring opportunities.' },
+          { s: '♓', n: 'Pisces', d: 'Nov 06', t: 'Spiritual and creative pursuits are favored.' }
+        ];
+
+        function renderDesktopZodiac() {
+          const container = document.getElementById('desktopZodiac');
+          if (!container) return;
+          container.innerHTML = signs.map(sg => `
+            <div class="zodiac-card">
+              <div class="zodiac-symbol">${sg.s}</div>
+              <div class="zodiac-name">${sg.n}</div>
+              <div class="zodiac-date">${sg.d}</div>
+              <div class="zodiac-text">${sg.t}</div>
             </div>
-          </div>
-          <div class="section">
-            <h2>Today's Signs</h2>
-            <div class="zodiac-grid">
-              <div class="zodiac-card">
-                <div class="zodiac-symbol">♈</div>
-                <div class="zodiac-name">Aries</div>
-                <div class="zodiac-date">Nov 06</div>
-                <div class="zodiac-text">Smile as it is best antidote for all your problems.</div>
-              </div>
-              <div class="zodiac-card">
-                <div class="zodiac-symbol">♉</div>
-                <div class="zodiac-name">Taurus</div>
-                <div class="zodiac-date">Nov 06</div>
-                <div class="zodiac-text">Great day to raise capital or collect outstanding debts.</div>
-              </div>
-              <div class="zodiac-card">
-                <div class="zodiac-symbol">♊</div>
-                <div class="zodiac-name">Gemini</div>
-                <div class="zodiac-date">Nov 06</div>
-                <div class="zodiac-text">Easy to communicate and share ideas today.</div>
-              </div>
-              <div class="zodiac-card">
-                <div class="zodiac-symbol">♋</div>
-                <div class="zodiac-name">Cancer</div>
-                <div class="zodiac-date">Nov 06</div>
-                <div class="zodiac-text">Home and emotional matters need gentle attention.</div>
-              </div>
-              <div class="zodiac-card">
-                <div class="zodiac-symbol">♌</div>
-                <div class="zodiac-name">Leo</div>
-                <div class="zodiac-date">Nov 06</div>
-                <div class="zodiac-text">Leadership and creative work shine today.</div>
-              </div>
-              <div class="zodiac-card">
-                <div class="zodiac-symbol">♍</div>
-                <div class="zodiac-name">Virgo</div>
-                <div class="zodiac-date">Nov 06</div>
-                <div class="zodiac-text">Health routines and details need care today.</div>
-              </div>
-              <div class="zodiac-card">
-                <div class="zodiac-symbol">♎</div>
-                <div class="zodiac-name">Libra</div>
-                <div class="zodiac-date">Nov 06</div>
-                <div class="zodiac-text">Relationships and harmony need balance.</div>
-              </div>
-              <div class="zodiac-card">
-                <div class="zodiac-symbol">♏</div>
-                <div class="zodiac-name">Scorpio</div>
-                <div class="zodiac-date">Nov 06</div>
-                <div class="zodiac-text">Deep transformation and research bring strength.</div>
-              </div>
-              <div class="zodiac-card">
-                <div class="zodiac-symbol">♐</div>
-                <div class="zodiac-name">Sagittarius</div>
-                <div class="zodiac-date">Nov 06</div>
-                <div class="zodiac-text">Adventure and learning call. Expand your horizons.</div>
-              </div>
-              <div class="zodiac-card">
-                <div class="zodiac-symbol">♑</div>
-                <div class="zodiac-name">Capricorn</div>
-                <div class="zodiac-date">Nov 06</div>
-                <div class="zodiac-text">Patient growth is rewarded. Build on practical strengths.</div>
-              </div>
-              <div class="zodiac-card">
-                <div class="zodiac-symbol">♒</div>
-                <div class="zodiac-name">Aquarius</div>
-                <div class="zodiac-date">Nov 06</div>
-                <div class="zodiac-text">Innovation and friendship bring opportunities.</div>
-              </div>
-              <div class="zodiac-card">
-                <div class="zodiac-symbol">♓</div>
-                <div class="zodiac-name">Pisces</div>
-                <div class="zodiac-date">Nov 06</div>
-                <div class="zodiac-text">Spiritual and creative pursuits are favored.</div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+          `).join('');
+        }
+
+        function updateLayout() {
+          const panel = document.querySelector('.desktop-panel');
+          if (!panel) return;
+          if (window.innerWidth >= 1025) {
+            panel.style.display = 'flex';
+            renderDesktopZodiac();
+          } else {
+            panel.style.display = 'none';
+          }
+        }
+
+        window.addEventListener('resize', updateLayout);
+        window.addEventListener('DOMContentLoaded', updateLayout);
+      </script>
     </div>
   </body>
 </html>
