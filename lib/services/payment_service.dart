@@ -112,7 +112,12 @@ class PaymentService {
   Future<void> initFromEnv() async {
     if (_envLoaded) return;
 
-    await dotenv.load(fileName: '.env');
+    // Load environment variables from .env file (non-fatal on web).
+    try {
+      await dotenv.load(fileName: '.env');
+    } catch (e) {
+      debugPrint('payment dotenv.load skipped (no .env file): $e');
+    }
 
     // Razorpay
     _razorpayKeyId = dotenv.env['RAZORPAY_KEY_ID'] ?? '';
