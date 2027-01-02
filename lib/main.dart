@@ -11,43 +11,40 @@ import 'services/payment_service.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Load environment variables from .env file (non-fatal on web).
-  // On Flutter Web, .env is not bundled as a web asset — load() will fail.
-  // We catch the error and fall back to defaults so the app still runs.
+  // ---- Load .env (non-fatal on web) ----
   try {
     await dotenv.load(fileName: '.env');
   } catch (e) {
-    // .env not found (common on Web) — continue with defaults.
     debugPrint('dotenv.load skipped (no .env file): $e');
   }
 
   await initializeDateFormatting();
 
-  // Firebase initialization is non-fatal — app runs in demo mode if not configured.
+  // ---- Firebase (non-fatal) ----
   try {
     await FirebaseService.instance.initialize();
   } catch (e) {
     debugPrint('Firebase init skipped: $e');
   }
 
-  // Admin catalog load is non-fatal.
+  // ---- Admin catalog (non-fatal) ----
   try {
     await AdminCatalogService.instance.load();
   } catch (e) {
     debugPrint('Admin catalog load skipped: $e');
   }
 
-  // Initialize Razorpay from .env credentials (non-fatal).
+  // ---- Razorpay (non-fatal) ----
   try {
     await PaymentService.instance.initFromEnv();
   } catch (e) {
     debugPrint('Razorpay init skipped: $e');
   }
 
-  // Configure API service base URL from .env (default localhost on web/dev).
+  // ---- API base URL ----
   final apiBaseUrl = dotenv.env['API_BASE_URL'] ?? 'http://localhost:3001';
   apiService.setBaseUrl(apiBaseUrl);
-  apiService.setAuthToken(null); // fresh start
+  apiService.setAuthToken(null);
 
   runApp(const MyAstroApp());
 }
